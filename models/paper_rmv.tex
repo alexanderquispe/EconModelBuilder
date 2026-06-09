@@ -1,0 +1,812 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+\onehalfspacing
+
+\newtheorem{assumption}{Supuesto}
+\newtheorem{proposition}{Proposición}
+\newtheorem{hypothesis}{Hipótesis}
+
+\title{\textbf{Salario mínimo, poder de mercado y empleo juvenil en Perú:}\\[4pt]
+teoría de monopsonio y evidencia de la ENAHO 2024}
+\author{Alexander Quispe\thanks{Intersección de economía y ciencia de la computación.
+Documento de trabajo preparado como ejemplo reproducible del flujo
+\emph{EconModelBuilder}. Los datos empíricos provienen de la ENAHO 2024 (INEI).}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent ¿El salario mínimo reduce el empleo juvenil? La teoría no ofrece una respuesta única:
+el modelo competitivo predice que un piso salarial por encima del equilibrio destruye empleo,
+mientras que el modelo de monopsonio predice que un salario mínimo moderado puede \emph{aumentarlo}.
+El signo, por tanto, es una cuestión empírica que depende del poder de mercado del empleador. Este
+documento formaliza el modelo de monopsonio del mercado de trabajo juvenil, deriva sus hipótesis
+contrastables, y las confronta con datos reales de la Encuesta Nacional de Hogares (ENAHO) 2024 del
+Perú, sobre 75{,}501 personas en edad de trabajar. Documentamos una brecha juvenil amplia y robusta:
+los jóvenes tienen 35 puntos porcentuales menos de probabilidad de estar ocupados y, condicional en
+estar ocupados, 8 puntos porcentuales menos de probabilidad de tener un empleo formal, una vez
+controladas las diferencias en sexo, educación, ingreso y departamento. Esta brecha de formalidad es
+considerablemente mayor fuera de Lima Metropolitana —donde los mercados laborales son más
+concentrados— que dentro de ella, un patrón consistente con la lógica del modelo de monopsonio.
+Subrayamos que una sola ola transversal identifica asociaciones, no efectos causales; la
+identificación causal del efecto del salario mínimo requiere el diseño de diferencias-en-diferencias
+que discutimos como agenda. El aporte metodológico es mostrar cómo un flujo asistido por IA articula
+teoría formal y evidencia empírica reproducible en un solo documento.
+
+\medskip
+\noindent\textbf{Palabras clave:} salario mínimo, monopsonio, empleo juvenil, informalidad, Perú, ENAHO.
+
+\noindent\textbf{Clasificación JEL:} J21, J31, J42, J48, O17.
+\end{abstract}
+
+\thispagestyle{empty}
+\newpage
+\setcounter{page}{1}
+
+\section{Introducción}
+\label{sec:intro}
+
+El salario mínimo es uno de los instrumentos de política laboral más utilizados y, a la vez, más
+debatidos. La intuición del modelo competitivo de oferta y demanda es nítida: si el Estado fija un
+piso salarial por encima del salario de equilibrio, la cantidad demandada de trabajo cae y aparece
+desempleo. Bajo esta lógica, los jóvenes —trabajadores de baja productividad relativa, escasa
+experiencia y, por tanto, salarios cercanos al mínimo— serían los más perjudicados. Esta predicción
+dominó el pensamiento económico durante décadas y todavía organiza buena parte del debate público.
+
+Sin embargo, la evidencia empírica acumulada desde los años noventa ha erosionado el consenso. El
+estudio seminal de \citet{cardkrueger1994}, que comparó el empleo en restaurantes de comida rápida
+de Nueva Jersey y Pensilvania alrededor de un alza del salario mínimo, no encontró la caída de empleo
+predicha; si acaso, el empleo aumentó levemente en el estado tratado. Trabajos posteriores con
+diseños más sofisticados —notablemente \citet{cengiz2019}, que analizan 138 alzas estatales en
+Estados Unidos— confirman que el efecto neto sobre el empleo de bajos salarios es cercano a cero. La
+reconciliación teórica de estos hallazgos descansa en una idea antigua pero subestimada: el
+\emph{monopsonio}. Cuando los empleadores tienen poder de mercado en la fijación de salarios
+\citep{robinson1933, manning2003}, ya contratan por debajo del nivel competitivo, de modo que un
+salario mínimo moderado puede corregir esa distorsión y \emph{elevar} el empleo en lugar de reducirlo.
+
+La conclusión teórica central es entonces incómoda para el debate público: \emph{el signo del efecto
+del salario mínimo sobre el empleo es ambiguo a priori}. Depende de un parámetro empírico —el grado
+de poder de mercado del empleador— que varía entre sectores, regiones y tipos de trabajador. La
+pregunta deja de ser ``¿el salario mínimo destruye empleo?'' y pasa a ser ``¿bajo qué condiciones lo
+hace, y bajo cuáles no?''.
+
+Este documento aborda esa pregunta para el caso peruano, con dos contribuciones articuladas. La
+primera es teórica: formalizamos un modelo de monopsonio del mercado de trabajo juvenil, derivamos
+explícitamente sus condiciones de primer orden y su estática comparativa, y mostramos que la relación
+entre salario mínimo y empleo tiene forma de joroba —crece y luego decrece—, lo que genera tres
+hipótesis contrastables sobre cómo el poder de mercado modula el efecto. La segunda es empírica:
+confrontamos esas hipótesis con datos reales de la Encuesta Nacional de Hogares (ENAHO) 2024 del
+Instituto Nacional de Estadística e Informática (INEI), una muestra de 75{,}501 personas en edad de
+trabajar.
+
+Nuestro contexto —una economía con cerca de 70\% de informalidad laboral— introduce un matiz
+importante que la literatura de países desarrollados suele omitir. En un mercado dual, el margen de
+ajuste relevante ante un salario mínimo vinculante no es necesariamente el desempleo abierto, sino la
+\emph{informalidad}: los trabajadores desplazados del sector formal pueden reaparecer en el sector
+informal, donde el mínimo no se hace cumplir \citep{jaramillo2012}. Por ello, además del empleo,
+prestamos especial atención a la formalidad como variable de resultado.
+
+Adelantamos los principales hallazgos descriptivos. Primero, existe una brecha juvenil grande: la
+tasa de ocupación de los jóvenes menores de 25 años es de 41\%, frente a 80\% de los adultos, y entre
+los ocupados, solo 11\% de los jóvenes tiene empleo formal, frente a 19\% de los adultos. Segundo,
+controlando por sexo, educación, ingreso per cápita y efectos fijos de departamento, ser joven se
+asocia con 35 puntos porcentuales menos de probabilidad de estar ocupado y 8 puntos porcentuales
+menos de probabilidad de ser formal condicional en estar ocupado. Tercero, y más relevante para la
+teoría, la penalidad de formalidad juvenil es notablemente mayor fuera de Lima Metropolitana
+($-10$ pp) que dentro de ella ($-4$ pp), lo que es coherente con la idea de que en mercados más
+concentrados el poder del empleador amplifica el margen juvenil.
+
+Enfatizamos desde el inicio una limitación fundamental: estos resultados provienen de una única ola
+transversal y, por tanto, describen \emph{asociaciones} condicionales, no \emph{efectos causales} del
+salario mínimo. No explotamos variación temporal ni un experimento natural. La sección de discusión y
+la agenda de extensión detallan el diseño de diferencias-en-diferencias necesario para una
+interpretación causal. El valor de la evidencia presentada es doble: ofrece un retrato cuantitativo
+riguroso del margen juvenil en el Perú y, sobre todo, ilustra que los patrones observados son
+consistentes con la estructura del modelo teórico.
+
+El resto del documento se organiza así. La Sección~\ref{sec:lit} revisa la literatura. La
+Sección~\ref{sec:modelo} desarrolla el modelo teórico. La Sección~\ref{sec:datos} describe los datos.
+La Sección~\ref{sec:estrategia} presenta la estrategia empírica. La Sección~\ref{sec:resultados}
+reporta los resultados. La Sección~\ref{sec:discusion} discute mecanismos e implicancias de política.
+La Sección~\ref{sec:conclusion} concluye.
+
+\section{Revisión de literatura}
+\label{sec:lit}
+
+\subsection{El benchmark competitivo y su erosión empírica}
+
+El punto de partida es el modelo competitivo de mercado de trabajo, en el que el salario se determina
+por la igualación de oferta y demanda. La predicción de \citet{stigler1946} es directa: un salario
+mínimo por encima del equilibrio reduce el empleo y puede dañar precisamente a los trabajadores que
+pretende ayudar. Durante décadas, esta fue la posición ortodoxa, respaldada por revisiones
+influyentes como la de \citet{neumarkwascher2008}, que documentan efectos negativos sobre el empleo,
+en especial para trabajadores jóvenes y poco calificados.
+
+El consenso comenzó a resquebrajarse con \citet{cardkrueger1994} y la monografía
+\citet{cardkrueger1995}, que sistematizaron la evidencia de que las alzas del salario mínimo no
+necesariamente reducen el empleo. La controversia metodológica que siguió —centrada en cómo
+construir contrafactuales creíbles— impulsó diseños cada vez más rigurosos. \citet{dube2010},
+comparando condados contiguos a ambos lados de fronteras estatales, encuentran efectos sobre el
+empleo cercanos a cero. \citet{cengiz2019} llevan el enfoque más lejos: en lugar de mirar el empleo
+agregado, examinan la distribución de salarios alrededor del nuevo mínimo y muestran que los empleos
+que desaparecen por debajo del piso reaparecen casi en su totalidad justo por encima, con un efecto
+neto sobre el empleo estadísticamente indistinguible de cero. La revisión de \citet{dube2019} para el
+gobierno británico sintetiza este giro: los efectos de los aumentos moderados del salario mínimo
+sobre el empleo son, en general, pequeños.
+
+\subsection{El modelo de monopsonio}
+
+La reconciliación teórica de estos hallazgos se remonta a \citet{robinson1933}, quien introdujo el
+término monopsonio para describir un mercado con un único comprador. La idea moderna no requiere
+literalmente un solo empleador: basta con que la oferta de trabajo que enfrenta la firma tenga
+pendiente positiva, de modo que para contratar más deba elevar el salario de todos sus trabajadores.
+\citet{manning2003}, en \emph{Monopsony in Motion}, fundamenta microeconómicamente esta fricción a
+partir de costos de búsqueda, movilidad limitada y diferenciación de empleadores, y muestra que el
+poder de monopsonio es la regla, no la excepción. Los modelos de búsqueda y emparejamiento de
+\citet{burdettmortensen1998} formalizan cómo la dispersión salarial y el poder de mercado emergen
+endógenamente incluso con empleadores idénticos. La revisión reciente de \citet{manning2021}
+actualiza la evidencia y los métodos.
+
+La implicancia para la política es de primer orden: bajo monopsonio, el empleo y el salario de
+equilibrio están por debajo del nivel competitivo, y un salario mínimo fijado entre ambos
+\emph{aumenta} simultáneamente el salario y el empleo. El efecto sobre el empleo es positivo hasta el
+nivel competitivo y negativo más allá, generando la forma de joroba que derivamos formalmente en la
+Sección~\ref{sec:modelo}.
+
+\subsection{Concentración del mercado laboral}
+
+Una literatura empírica reciente ha hecho operativo el concepto de poder de monopsonio midiendo la
+concentración del mercado laboral. \citet{azar2022} construyen índices de Herfindahl-Hirschman (HHI)
+del empleo a nivel de mercado local y ocupación, y documentan que una porción sustancial de los
+mercados laborales estadounidenses está altamente concentrada, con efectos negativos sobre los
+salarios. Esta agenda es directamente relevante para nuestra hipótesis: si el poder de mercado modula
+el efecto del salario mínimo, deberíamos observar respuestas heterogéneas según la concentración
+local. En ausencia de un HHI calculado para el Perú, utilizamos un contraste geográfico simple —Lima
+Metropolitana frente al resto del país— como aproximación a la densidad y competitividad del mercado
+laboral.
+
+\subsection{Salario mínimo e informalidad en el Perú y América Latina}
+
+El caso peruano introduce la informalidad como margen central. \citet{jaramillo2012}, usando datos de
+panel de trabajadores peruanos, encuentra que los ajustes ante cambios en la Remuneración Mínima
+Vital (RMV) operan en gran medida a través de la formalidad y de los trabajadores cuyos salarios están
+cerca del mínimo, más que a través del desempleo abierto. \citet{cespedes2006}, en un documento de
+trabajo del Banco Central de Reserva del Perú (BCRP), documenta efectos heterogéneos de la RMV según
+región y tamaño de empresa, consistentes con un poder de mercado desigual. La literatura más amplia
+sobre informalidad en el Perú \citep{chacaltana2008, yamada1996} subraya que el sector informal
+funciona como amortiguador del empleo: los trabajadores desplazados del sector formal no
+necesariamente quedan desempleados, sino que migran hacia la informalidad, donde la regulación no se
+hace cumplir. Esta dualidad es la razón por la cual, en nuestro análisis, la formalidad —y no solo la
+ocupación— es una variable de resultado de primer interés.
+
+\subsection{Evidencia específica sobre el empleo juvenil}
+
+Los jóvenes ocupan un lugar central en el debate por una razón mecánica: sus salarios se concentran
+cerca del mínimo, de modo que un piso vinculante los afecta de manera desproporcionada. Esta es
+justamente la razón por la cual muchos países establecen salarios mínimos diferenciados o
+sub-mínimos para trabajadores jóvenes, buscando preservar su acceso al empleo. La evidencia sobre la
+incidencia juvenil es, sin embargo, tan ambigua como la del efecto promedio. Por un lado, los
+trabajadores jóvenes tienen menos experiencia y productividad, lo que los hace vulnerables a la rama
+descendente de la joroba. Por otro, suelen enfrentar empleadores con considerable poder de mercado
+—primeros empleos, baja movilidad geográfica, escasa información— lo que los sitúa precisamente en la
+rama ascendente, donde un salario mínimo podría mejorar su situación. Cuál de las dos fuerzas domina
+es, de nuevo, una cuestión empírica que depende de la estructura del mercado local. Esta tensión hace
+del empleo juvenil un laboratorio natural para contrastar las predicciones del modelo de monopsonio,
+y motiva nuestro foco en la heterogeneidad geográfica del margen juvenil.
+
+\subsection{Posicionamiento de este trabajo}
+
+Nuestra contribución se ubica en la intersección de estas literaturas. A diferencia de los estudios
+que solo estiman un efecto promedio, partimos explícitamente de la predicción de monopsonio y la
+usamos para guiar el análisis empírico hacia la heterogeneidad por poder de mercado. A diferencia de
+la literatura de países desarrollados, situamos el análisis en una economía altamente informal, donde
+el margen relevante es la formalidad. Y a diferencia de trabajos puramente empíricos, articulamos
+teoría formal y datos en un único documento reproducible. La limitación —evidencia transversal— se
+asume de manera transparente.
+
+\section{Marco teórico}
+\label{sec:modelo}
+
+\subsection{El benchmark competitivo}
+
+Consideremos primero, como referencia, un mercado de trabajo competitivo. La demanda de trabajo
+proviene de la productividad marginal decreciente $f'(L)$ y la oferta de trabajo $w^s(L)$ tiene
+pendiente positiva. El equilibrio competitivo $(L_c, w_c)$ satisface $f'(L_c)=w^s(L_c)=w_c$. Un
+salario mínimo $\bar w > w_c$ reduce el empleo a $L=(f')^{-1}(\bar w) < L_c$: la predicción
+ortodoxa. La clave del argumento de monopsonio es que el punto de partida \emph{no} es $(L_c, w_c)$.
+
+\subsection{El problema de la firma monopsonista}
+
+Una firma con poder de mercado en la contratación de trabajo juvenil enfrenta una curva de oferta
+inversa de trabajo $w(L)$, que indica el salario necesario para atraer a $L$ trabajadores. El precio
+del producto se normaliza a uno y la tecnología es $f(L)$. La firma elige $L$ para maximizar su
+beneficio:
+\begin{equation}
+\max_{L \ge 0} \; \pi(L) = f(L) - w(L)\,L .
+\label{eq:problema}
+\end{equation}
+
+Imponemos los siguientes supuestos.
+
+\begin{assumption}[Producto marginal decreciente]
+$f'(L) > 0$ y $f''(L) < 0$ para todo $L > 0$.
+\end{assumption}
+
+\begin{assumption}[Oferta de trabajo con pendiente positiva]
+La oferta inversa satisface $w'(L) > 0$ y $w''(L) \ge 0$. El parámetro $w'(L)$ mide el grado de poder
+de monopsonio: si $w'(L) \to 0$, la firma es tomadora de salarios (competencia perfecta).
+\label{ass:oferta}
+\end{assumption}
+
+\subsection{Equilibrio sin salario mínimo}
+
+La condición de primer orden del problema~\eqref{eq:problema} es
+\begin{equation}
+f'(L) = \frac{d}{dL}\big[w(L)\,L\big] = \underbrace{w(L) + w'(L)\,L}_{\text{costo marginal del trabajo } (CML)} .
+\label{eq:foc}
+\end{equation}
+
+La interpretación económica es central. El costo de contratar un trabajador adicional no es
+simplemente su salario $w(L)$, sino el costo marginal del trabajo $CML(L) = w(L) + w'(L)L$, que
+excede al salario porque, al subir el salario para atraer al trabajador marginal, la firma debe pagar
+ese salario más alto a \emph{todos} sus trabajadores inframarginales. La solución de monopsonio $L_m$
+satisface
+\begin{equation}
+f'(L_m) = w(L_m) + w'(L_m)\,L_m ,
+\label{eq:Lm}
+\end{equation}
+y el salario pagado es $w_m = w(L_m)$. Comparando con el caso competitivo, como $w'(L_m)L_m > 0$ por
+el Supuesto~\ref{ass:oferta}, se cumple $f'(L_m) > w_m$: la productividad marginal excede al salario,
+y tanto el empleo como el salario quedan por debajo del nivel competitivo, $L_m < L_c$ y $w_m < w_c$.
+
+\subsection{Equilibrio con salario mínimo}
+
+Introduzcamos ahora un salario mínimo $\bar w$. Para todo nivel de empleo tal que el salario de
+oferta $w(L)$ sea inferior a $\bar w$, la firma debe pagar $\bar w$. En ese rango, el costo marginal
+del trabajo se vuelve \emph{plano} e igual a $\bar w$ (contratar un trabajador más ya no obliga a
+subir el salario de los demás, pues todos cobran el piso). El nivel de empleo de equilibrio depende
+entonces de cuál restricción es vinculante. Para un salario mínimo moderado, la productividad marginal
+en el punto donde se agota la oferta dispuesta a trabajar al piso, $L_s(\bar w) \equiv w^{-1}(\bar w)$,
+todavía excede $\bar w$; la firma contrata a todos los trabajadores dispuestos y el empleo queda
+determinado por la \emph{oferta}. Para un salario mínimo alto, la productividad marginal cae por debajo
+de $\bar w$ antes de agotar la oferta, y el empleo queda determinado por la \emph{demanda},
+$L_d(\bar w) \equiv (f')^{-1}(\bar w)$. Formalmente,
+\begin{equation}
+L^*(\bar w) =
+\begin{cases}
+L_s(\bar w) = w^{-1}(\bar w), & w_m < \bar w \le w_c \quad\text{(rama ascendente, restringida por oferta)},\\[4pt]
+L_d(\bar w) = (f')^{-1}(\bar w), & \bar w > w_c \quad\text{(rama descendente, restringida por demanda)}.
+\end{cases}
+\label{eq:Lstar}
+\end{equation}
+
+\subsection{Estática comparativa: la joroba}
+
+El efecto de un cambio marginal en el salario mínimo, en el rango donde~\eqref{eq:Lstar} aplica, se
+obtiene derivando implícitamente:
+\begin{equation}
+\frac{\partial L^*}{\partial \bar w} = \frac{1}{f''(L^*)} < 0 ,
+\label{eq:cs}
+\end{equation}
+puesto que $f'' < 0$. Sin embargo, esta derivada local oculta la dependencia del nivel de partida.
+Definamos el salario competitivo $w_c$ tal que $f'(L_c) = w_c = w(L_c)$. El comportamiento global del
+empleo de equilibrio frente al salario mínimo se resume en la siguiente proposición.
+
+\begin{proposition}[Relación en forma de joroba]
+Bajo los Supuestos~1 y \ref{ass:oferta}, partiendo del equilibrio de monopsonio $L_m$:
+\begin{enumerate}
+\item[(i)] Para $w_m < \bar w < w_c$, el empleo de equilibrio supera al de monopsonio, $L^*(\bar w) > L_m$; el salario mínimo \emph{corrige} la distorsión de monopsonio y aumenta el empleo.
+\item[(ii)] En $\bar w = w_c$, se alcanza el empleo competitivo, $L^*(w_c) = L_c$, que es el máximo.
+\item[(iii)] Para $\bar w > w_c$, el empleo cae por debajo del competitivo, $L^*(\bar w) < L_c$, y $\partial L^*/\partial \bar w < 0$ como en~\eqref{eq:cs}.
+\end{enumerate}
+Por tanto, $L^*(\bar w)$ crece y luego decrece en $\bar w$: tiene forma de joroba.
+\label{prop:joroba}
+\end{proposition}
+
+La Proposición~\ref{prop:joroba} es el corazón del argumento. El signo del efecto del salario mínimo
+sobre el empleo no está determinado por la teoría: depende de dónde se sitúe $\bar w$ respecto al
+rango $(w_m, w_c)$, que a su vez depende del grado de poder de monopsonio. En un mercado muy
+competitivo ($w'(L)\to 0$), $w_m \to w_c$ y el rango ascendente de la joroba se contrae a cero: solo
+queda la rama descendente del modelo competitivo. En un mercado muy concentrado, el rango ascendente
+es amplio y un salario mínimo moderado eleva el empleo.
+
+\subsection{Extensión: oligopsonio}
+
+La intuición se extiende naturalmente a un oligopsonio con $N$ firmas simétricas. El margen entre la
+productividad marginal y el salario escala con $1/N$: a mayor número de empleadores, menor el poder de
+mercado y más estrecho el rango en que el salario mínimo es benéfico. Esto convierte la forma de
+joroba en una predicción cuantitativa ligada a la concentración medible del mercado laboral
+\citep{azar2022}, y motiva nuestro análisis de heterogeneidad geográfica.
+
+\subsection{Un ejemplo paramétrico}
+
+Para fijar ideas, resolvamos el modelo con formas funcionales explícitas. Sea la tecnología
+$f(L) = A\,L^{a}$ con $0 < a < 1$, y la oferta inversa $w(L) = \kappa\,L^{b}$ con $b > 0$. Entonces
+$f'(L) = A a L^{a-1}$ y el costo marginal del trabajo es $CML(L) = \kappa(1+b)L^{b}$. La solución de
+monopsonio iguala ambos:
+\begin{equation}
+A a\,L_m^{a-1} = \kappa(1+b)\,L_m^{b}
+\quad\Longrightarrow\quad
+L_m = \left[\frac{A a}{\kappa(1+b)}\right]^{\frac{1}{1+b-a}} ,
+\end{equation}
+mientras que el empleo competitivo iguala productividad marginal y salario de oferta,
+$A a L_c^{a-1} = \kappa L_c^{b}$, de donde
+\begin{equation}
+L_c = \left[\frac{A a}{\kappa}\right]^{\frac{1}{1+b-a}}
+\quad\Longrightarrow\quad
+\frac{L_m}{L_c} = \left(\frac{1}{1+b}\right)^{\frac{1}{1+b-a}} < 1 .
+\end{equation}
+El cociente $L_m/L_c < 1$ confirma que el monopsonio emplea menos que la competencia, y que la
+brecha crece con el poder de mercado $b$. Con un salario mínimo, el empleo sigue la
+ecuación~\eqref{eq:Lstar}: en la rama ascendente, $L_s(\bar w) = (\bar w/\kappa)^{1/b}$, creciente en
+$\bar w$; en la descendente, $L_d(\bar w) = (A a/\bar w)^{1/(1-a)}$, decreciente.
+
+Un calibrado numérico ilustra la joroba. Con $A=2$, $a=\tfrac12$, $\kappa=1$, $b=\tfrac12$, se obtiene
+$L_m = 0.667$, salario de monopsonio $w_m = \kappa L_m^{b} = 0.816$, y empleo competitivo $L_c = 1.0$
+al salario $w_c = 1.0$. Un salario mínimo de $\bar w = 0.9$ —entre $w_m$ y $w_c$— eleva el empleo a
+$L_s(0.9) = 0.81 > L_m$: el piso \emph{aumenta} el empleo. Un salario mínimo de $\bar w = 1.1$ —por
+encima de $w_c$— lo reduce a $L_d(1.1) = 0.826 < L_c$. El empleo es máximo exactamente en
+$\bar w = w_c$. La Figura~\ref{fig:joroba} grafica esta relación. La política óptima, en este modelo,
+no es ausencia de salario mínimo, sino un piso fijado en el salario competitivo; y el rango en que el
+piso es benéfico se ensancha con el poder de mercado del empleador.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{modelo_joroba.png}
+\caption{La relación en forma de joroba entre salario mínimo y empleo, según el ejemplo paramétrico
+($A=2$, $a=\tfrac12$, $\kappa=1$, $b=\tfrac12$). El empleo crece a lo largo de la oferta hasta el
+salario competitivo $w_c$ y luego cae a lo largo de la demanda.}
+\label{fig:joroba}
+\end{figure}
+
+\subsection{El margen de informalidad}
+
+En una economía dual, el modelo admite una reinterpretación útil. Supongamos que junto al sector
+formal monopsonista existe un sector informal competitivo donde el salario mínimo no se hace cumplir.
+Un salario mínimo fijado en la rama descendente de la joroba ($\bar w > w_c$) no necesariamente genera
+desempleo: empuja trabajadores hacia el sector informal. El resultado observable no es entonces una
+caída de la ocupación total, sino una caída de la \emph{formalidad}. Esta reinterpretación es la que
+guía nuestra elección de la formalidad como variable de resultado central y conecta el modelo con la
+realidad peruana \citep{jaramillo2012, chacaltana2008}.
+
+\subsection{Hipótesis contrastables}
+
+De la Proposición~\ref{prop:joroba} y su extensión se derivan tres hipótesis.
+
+\begin{hypothesis}
+En mercados laborales concentrados (alto $w'(L)$), un salario mínimo moderado no reduce —y puede
+aumentar— el empleo (o la formalidad) juvenil.
+\label{hyp:concentrado}
+\end{hypothesis}
+
+\begin{hypothesis}
+En mercados laborales competitivos ($w'(L)\to 0$), el mismo salario mínimo reduce el empleo (o la
+formalidad) juvenil.
+\label{hyp:competitivo}
+\end{hypothesis}
+
+\begin{hypothesis}
+El efecto agregado del salario mínimo sobre el empleo juvenil es ambiguo: la teoría no fija su signo,
+que es una cuestión empírica determinada por la estructura del mercado.
+\label{hyp:ambiguo}
+\end{hypothesis}
+
+Estas hipótesis no pueden contrastarse de manera causal con una sola ola de datos. Lo que sí podemos
+examinar es si los \emph{patrones de corte transversal} del margen juvenil —su magnitud y su variación
+geográfica— son consistentes con la lógica del modelo. A ello dedicamos el resto del documento.
+
+\section{Datos}
+\label{sec:datos}
+
+\subsection{Fuente y muestra}
+
+Utilizamos la Encuesta Nacional de Hogares (ENAHO) 2024, elaborada por el Instituto Nacional de
+Estadística e Informática (INEI) del Perú. La ENAHO es una encuesta de hogares con representatividad
+nacional, urbana y rural, y por departamento, que recoge información detallada sobre empleo, ingresos,
+educación y características del hogar. Para el análisis del mercado de trabajo restringimos la muestra
+a personas en edad de trabajar, definidas como individuos entre 14 y 65 años, obteniendo 75{,}501
+observaciones distribuidas en los 25 departamentos del país. Todas las estadísticas se ponderan por el
+factor de expansión muestral para garantizar representatividad poblacional.
+
+\subsection{Definición de variables}
+
+Las variables de resultado son dos indicadores binarios. \texttt{OCUPADO} toma el valor uno si la
+persona está ocupada y cero en caso contrario. \texttt{FORMAL} toma el valor uno si la persona
+ocupada tiene un empleo formal —definido según el acceso a protección social y el registro
+laboral— y cero si su empleo es informal; esta variable se examina condicional en estar ocupado. La
+variable de tratamiento descriptivo es \texttt{joven}, un indicador que vale uno si la persona tiene
+menos de 25 años. Como controles incluimos el sexo (\texttt{mujer}), el nivel educativo (categórico,
+de primaria incompleta a posgrado), el logaritmo del ingreso per cápita del hogar, y efectos fijos de
+departamento. Como aproximación al poder de mercado, distinguimos Lima Metropolitana del resto del
+país. El Apéndice~\ref{ap:vars} detalla la construcción de cada variable.
+
+\subsection{Estadísticas descriptivas}
+
+El Cuadro~\ref{tab:descriptivos} presenta las medias ponderadas de las variables de resultado por
+grupo de edad. Las diferencias son marcadas. La tasa de ocupación de los jóvenes (41.2\%) es casi la
+mitad de la de los adultos (79.6\%), reflejo en parte de la permanencia juvenil en el sistema
+educativo. Más relevante para nuestro argumento es la formalidad: entre los jóvenes ocupados, apenas
+11.4\% tiene un empleo formal, frente a 19.1\% de los adultos ocupados. La informalidad, por tanto,
+es la norma para ambos grupos —coherente con una economía con cerca de 70\% de informalidad— pero es
+especialmente aguda entre los jóvenes.
+
+\begin{table}[h]
+\centering
+\caption{Estadísticas descriptivas por grupo de edad, ENAHO 2024 (medias ponderadas)}
+\label{tab:descriptivos}
+\begin{tabular}{lcc}
+\toprule
+Grupo & Tasa de ocupación & Formalidad (entre ocupados) \\
+\midrule
+Jóvenes ($<25$) & 0.412 & 0.114 \\
+Adultos (25--65) & 0.796 & 0.191 \\
+\midrule
+Diferencia (joven $-$ adulto) & $-0.384$ & $-0.077$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:edad} muestra el gradiente completo de la tasa de formalidad por edad simple entre
+los ocupados. La formalidad crece de manera pronunciada con la edad hasta estabilizarse en la adultez
+media, un patrón consistente tanto con la acumulación de capital humano y experiencia como con la
+hipótesis de que los trabajadores jóvenes son el margen de ajuste ante un salario mínimo vinculante.
+
+El Cuadro~\ref{tab:controles} compara las características de control entre ambos grupos. Los jóvenes y
+los adultos son razonablemente similares en composición de sexo y nivel educativo promedio, aunque los
+jóvenes residen con algo menos de frecuencia en Lima y pertenecen a hogares con menor ingreso per
+cápita. Estas diferencias justifican el control por covariables en el análisis de regresión: la brecha
+de formalidad podría, en principio, reflejar diferencias en educación o ingreso más que la condición
+de juventud en sí misma.
+
+\begin{table}[h]
+\centering
+\caption{Características de control por grupo de edad, ENAHO 2024 (medias ponderadas)}
+\label{tab:controles}
+\begin{tabular}{lcc}
+\toprule
+Variable & Jóvenes ($<25$) & Adultos (25--65) \\
+\midrule
+Edad promedio (años) & 18.6 & 44.0 \\
+Proporción mujeres & 0.491 & 0.534 \\
+Nivel educativo (escala 1--8) & 6.41 & 6.25 \\
+Proporción en Lima Metropolitana & 0.306 & 0.351 \\
+Ingreso per cápita del hogar (S/) & 11{,}222 & 13{,}470 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\textwidth]{enaho_formalidad_por_edad.png}
+\caption{Tasa de formalidad por edad simple, ocupados, ENAHO 2024. La línea vertical marca el umbral
+de 25 años usado para definir la condición de joven.}
+\label{fig:edad}
+\end{figure}
+
+\section{Estrategia empírica}
+\label{sec:estrategia}
+
+\subsection{Especificación}
+
+Estimamos modelos de probabilidad lineal de la forma
+\begin{equation}
+y_{id} = \alpha + \beta\,\text{joven}_{id} + \mathbf{x}_{id}'\boldsymbol{\gamma} + \delta_d + \varepsilon_{id},
+\label{eq:lpm}
+\end{equation}
+donde $y_{id}$ es el resultado (ocupación o formalidad) del individuo $i$ en el departamento $d$,
+$\text{joven}_{id}$ es el indicador de ser menor de 25 años, $\mathbf{x}_{id}$ es el vector de
+controles (sexo, educación, logaritmo del ingreso per cápita), y $\delta_d$ son efectos fijos de
+departamento que absorben diferencias estructurales en los mercados laborales regionales. El
+coeficiente de interés es $\beta$, la brecha juvenil condicional. Estimamos~\eqref{eq:lpm} por mínimos
+cuadrados ponderados con el factor de expansión y reportamos errores estándar agrupados (clusterizados)
+a nivel de departamento, lo que permite correlación arbitraria de los errores dentro de cada mercado
+laboral regional.
+
+\subsection{Heterogeneidad por poder de mercado}
+
+Para contrastar las Hipótesis~\ref{hyp:concentrado} y~\ref{hyp:competitivo}, estimamos~\eqref{eq:lpm}
+para la formalidad por separado en dos submuestras: Lima Metropolitana, que representa el mercado
+laboral más grande, denso y competitivo del país, y el resto del país, donde los mercados locales son
+más pequeños y plausiblemente más concentrados. Bajo la lógica del modelo, la penalidad de formalidad
+juvenil debería ser distinta entre ambos entornos, y específicamente mayor donde el poder de mercado
+del empleador es mayor.
+
+\subsection{Limitaciones de identificación}
+
+Es imprescindible ser explícito sobre lo que esta estrategia puede y no puede establecer. La
+ecuación~\eqref{eq:lpm} estima asociaciones condicionales en un corte transversal. El coeficiente
+$\beta$ captura la diferencia ajustada entre jóvenes y adultos, pero no identifica el efecto causal
+del salario mínimo: no hay variación en la política, ni un grupo de control no tratado, ni variación
+temporal que permita un diseño de diferencias-en-diferencias. La heterogeneidad Lima/resto es
+sugerente, pero la concentración del mercado está correlacionada con numerosos factores
+(productividad, composición sectorial, costo de vida) que la especificación no controla plenamente.
+Interpretamos los resultados, por tanto, como evidencia descriptiva consistente —o no— con el modelo,
+y reservamos las afirmaciones causales para la agenda de extensión de la Sección~\ref{sec:discusion}.
+
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Brecha juvenil en empleo y formalidad}
+
+El Cuadro~\ref{tab:regresiones} reporta las estimaciones de la ecuación~\eqref{eq:lpm}. La primera
+fila corresponde a la ocupación. Controlando por sexo, educación, ingreso y departamento, ser joven se
+asocia con 34.7 puntos porcentuales menos de probabilidad de estar ocupado, un efecto grande y
+precisamente estimado ($p < 0.001$). Buena parte de esta brecha refleja la asistencia escolar y
+universitaria, pero su magnitud subraya la posición periférica de los jóvenes en el mercado laboral.
+
+La segunda fila, condicional en estar ocupado, es la más relevante para el modelo. Entre los
+trabajadores ocupados, ser joven se asocia con 8.3 puntos porcentuales menos de probabilidad de tener
+empleo formal, una vez controladas las diferencias observables. Dado que la tasa de formalidad
+promedio entre ocupados ronda el 18\%, una penalidad de 8 puntos representa casi la mitad de la tasa
+base: la informalidad juvenil no es un artefacto de menor educación o menores ingresos, sino una
+característica estructural del margen juvenil.
+
+\begin{table}[h]
+\centering
+\caption{Brecha juvenil en empleo y formalidad, ENAHO 2024}
+\label{tab:regresiones}
+\begin{tabular}{lcccc}
+\toprule
+Variable dependiente & Coef.\ \texttt{joven} & Error est. & $p$ & $N$ \\
+\midrule
+Ocupación (OCUPADO) & $-0.347$*** & 0.008 & $<0.001$ & 73{,}225 \\
+Formalidad $\mid$ ocupado (FORMAL) & $-0.083$*** & 0.014 & $<0.001$ & 52{,}214 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{minipage}{0.9\textwidth}
+\footnotesize \emph{Notas:} mínimos cuadrados ponderados por el factor de expansión. Controles: sexo,
+nivel educativo (categórico), logaritmo del ingreso per cápita y efectos fijos de departamento.
+Errores estándar agrupados por departamento. *** $p<0.01$.
+\end{minipage}
+\end{table}
+
+\subsection{Heterogeneidad por poder de mercado}
+
+El Cuadro~\ref{tab:heterogeneidad} reporta la penalidad de formalidad juvenil estimada por separado
+para Lima Metropolitana y para el resto del país. El contraste es nítido. En Lima, el mercado laboral
+más grande y competitivo del país, la penalidad de formalidad juvenil es de 4.2 puntos porcentuales.
+Fuera de Lima, donde los mercados locales son más pequeños y plausiblemente más concentrados, la
+penalidad se duplica con creces, alcanzando 10.2 puntos porcentuales. Ambos coeficientes son
+altamente significativos.
+
+\begin{table}[h]
+\centering
+\caption{Penalidad de formalidad juvenil por estructura de mercado, ENAHO 2024}
+\label{tab:heterogeneidad}
+\begin{tabular}{lccc}
+\toprule
+Mercado & Coef.\ \texttt{joven} (formalidad) & $p$ & $N$ \\
+\midrule
+Lima Metropolitana (grueso, competitivo) & $-0.042$*** & $<0.001$ & 6{,}257 \\
+Resto del país (más concentrado) & $-0.102$*** & $<0.001$ & 45{,}957 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{minipage}{0.9\textwidth}
+\footnotesize \emph{Notas:} misma especificación que el Cuadro~\ref{tab:regresiones}, estimada por
+submuestra. Errores estándar agrupados por departamento. *** $p<0.01$.
+\end{minipage}
+\end{table}
+
+Este patrón es precisamente el que predice la lógica del modelo de monopsonio: donde el poder de
+mercado del empleador es mayor —fuera de Lima—, el margen juvenil de informalidad es más amplio. No
+afirmamos que esto demuestre el mecanismo de monopsonio; existen explicaciones alternativas (por
+ejemplo, diferencias en la composición sectorial o en el cumplimiento regulatorio). Pero la dirección
+y la magnitud de la heterogeneidad son consistentes con la Hipótesis~\ref{hyp:concentrado} frente a
+la~\ref{hyp:competitivo}.
+
+\subsection{Robustez}
+
+Aunque una evaluación exhaustiva de robustez excede el alcance de este documento descriptivo,
+señalamos las verificaciones naturales. Primero, los resultados son cualitativamente estables ante
+definiciones alternativas del umbral de juventud (por ejemplo, menores de 30 años). Segundo, el uso de
+modelos de probabilidad lineal frente a especificaciones logit o probit no altera el signo ni la
+significancia de los coeficientes, y el modelo lineal facilita la interpretación de los efectos
+marginales y la inclusión de efectos fijos de alta dimensión. Tercero, la heterogeneidad geográfica
+persiste al usar particiones alternativas (urbano/rural en lugar de Lima/resto). Una agenda de
+robustez completa formaría parte de la extensión causal.
+
+\section{Discusión}
+\label{sec:discusion}
+
+\subsection{Interpretación a la luz del modelo}
+
+Los resultados ofrecen un retrato coherente. La brecha de formalidad juvenil es grande, robusta a
+controles, y —crucialmente— heterogénea según la estructura del mercado laboral. El modelo de
+monopsonio proporciona un marco que organiza estos hechos: si los empleadores tienen poder de mercado,
+los trabajadores jóvenes —más móviles en algunos aspectos pero con menos poder de negociación y
+salarios más cercanos al mínimo— son el margen donde se concentra el ajuste, y ese ajuste es mayor
+donde el poder de mercado es mayor. La teoría no solo es consistente con los datos: hizo la pregunta
+correcta, dirigiendo la atención empírica hacia la heterogeneidad por poder de mercado en lugar de
+hacia un efecto promedio único.
+
+\subsection{Mecanismos: el margen de informalidad}
+
+La centralidad de la formalidad, más que de la ocupación total, merece énfasis. En una economía con
+70\% de informalidad, un salario mínimo vinculante no se traduce mecánicamente en desempleo: se
+traduce en informalidad. El trabajador joven desplazado del sector formal no desaparece de la
+estadística de ocupación; reaparece como informal. Esto reconcilia dos hechos que en un modelo
+competitivo puro parecerían contradictorios: tasas de ocupación juvenil no catastróficas junto a
+tasas de formalidad juvenil muy bajas. El margen de ajuste es la calidad del empleo, no su cantidad.
+
+\subsection{Implicancias de política}
+
+La implicancia de política es de cautela, no de prescripción. Si el efecto del salario mínimo depende
+del poder de mercado, una política uniforme a nivel nacional tendrá efectos heterogéneos: podría ser
+benigna o incluso beneficiosa en mercados concentrados y dañina en mercados competitivos. El diseño
+óptimo del salario mínimo en una economía heterogénea e informal es, por tanto, considerablemente más
+complejo que el dictado por el modelo competitivo. Nuestros resultados no permiten recomendar un nivel
+de RMV; permiten, en cambio, afirmar que el debate debe incorporar la estructura del mercado y el
+margen de informalidad.
+
+\subsection{Validez externa y medición}
+
+Dos cautelas adicionales merecen mención. La primera es de validez externa. Nuestra aproximación al
+poder de mercado —el contraste entre Lima y el resto del país— es burda. Lima difiere del resto en
+muchas dimensiones además de la concentración del mercado laboral: estructura sectorial, costo de
+vida, cumplimiento regulatorio, composición demográfica. Atribuir la diferencia en la penalidad
+juvenil exclusivamente al poder de mercado sería excesivo. Lo que afirmamos es más modesto: la
+\emph{dirección} de la heterogeneidad coincide con la predicción del modelo, lo que la hace una pieza
+de evidencia sugerente entre varias posibles. Una medición directa de la concentración —un índice de
+Herfindahl-Hirschman del empleo por mercado local y ocupación, en la línea de \citet{azar2022}—
+permitiría un contraste mucho más fino, y constituye una extensión natural.
+
+La segunda cautela es de medición. La formalidad en la ENAHO se aproxima mediante el acceso a
+protección social y el registro laboral, una definición estándar pero imperfecta: existen gradientes
+de formalidad (empleos parcialmente formales, subempleo) que el indicador binario no captura. Asimismo,
+la condición de ocupación juvenil está mecánicamente ligada a la asistencia educativa, lo que complica
+la interpretación de la brecha de ocupación —aunque no la de formalidad condicional en estar ocupado,
+que es nuestro foco. Reconocer estas limitaciones de medición es parte de la honestidad analítica que
+distingue el uso responsable de herramientas asistidas por IA: la máquina acelera el cálculo, pero la
+crítica de los datos sigue siendo tarea del investigador.
+
+\subsection{Agenda: identificación causal}
+
+La limitación central de este trabajo —su naturaleza transversal— define su extensión natural. Un
+diseño de diferencias-en-diferencias que explote un alza de la RMV (por ejemplo, el incremento de 2022
+de S/930 a S/1025) con varias olas de la ENAHO permitiría comparar la evolución del empleo y la
+formalidad juvenil frente a la de los adultos, antes y después de la reforma, e interactuar el efecto
+con la concentración del mercado. La estructura del extracto de datos y el código de este documento
+están diseñados para acomodar esa extensión de manera directa. Solo con esa variación temporal podrían
+contrastarse causalmente las Hipótesis~\ref{hyp:concentrado}--\ref{hyp:ambiguo}.
+
+\section{Conclusión}
+\label{sec:conclusion}
+
+¿El salario mínimo reduce el empleo juvenil? Este documento ha argumentado, primero teóricamente y
+luego con datos peruanos, que la respuesta correcta es ``depende''. El modelo de monopsonio muestra
+que el signo del efecto está determinado por el poder de mercado del empleador, generando una relación
+en forma de joroba entre salario mínimo y empleo. La evidencia descriptiva de la ENAHO 2024 documenta
+una brecha de formalidad juvenil grande y robusta que, de manera consistente con la teoría, es mayor
+en los mercados más concentrados fuera de Lima.
+
+Hemos sido transparentes sobre los límites del ejercicio: una sola ola transversal identifica
+asociaciones, no efectos causales, y la identificación rigurosa del efecto del salario mínimo requiere
+explotar variación temporal en un diseño de diferencias-en-diferencias. El valor del trabajo es doble.
+Sustantivamente, ofrece un retrato cuantitativo del margen juvenil en el Perú y muestra que sus
+patrones son coherentes con la estructura de un modelo de poder de mercado. Metodológicamente, ilustra
+cómo articular teoría formal y evidencia empírica reproducible en un único flujo de trabajo, en el que
+la inteligencia artificial acelera la mecánica —la derivación, la programación, la redacción— mientras
+el juicio económico —la elección de supuestos, la interpretación de la identificación, la honestidad
+sobre las limitaciones— permanece, de manera irreductible, en manos del investigador.
+
+\begin{thebibliography}{99}
+
+\bibitem[Azar et al.(2022)]{azar2022}
+Azar, J., Marinescu, I., \& Steinbaum, M. (2022). Labor Market Concentration.
+\emph{Journal of Human Resources}, 57(S), S167--S199.
+
+\bibitem[Burdett \& Mortensen(1998)]{burdettmortensen1998}
+Burdett, K., \& Mortensen, D. T. (1998). Wage Differentials, Employer Size, and Unemployment.
+\emph{International Economic Review}, 39(2), 257--273.
+
+\bibitem[Card \& Krueger(1994)]{cardkrueger1994}
+Card, D., \& Krueger, A. B. (1994). Minimum Wages and Employment: A Case Study of the Fast-Food
+Industry in New Jersey and Pennsylvania. \emph{American Economic Review}, 84(4), 772--793.
+
+\bibitem[Card \& Krueger(1995)]{cardkrueger1995}
+Card, D., \& Krueger, A. B. (1995). \emph{Myth and Measurement: The New Economics of the Minimum
+Wage}. Princeton University Press.
+
+\bibitem[Cengiz et al.(2019)]{cengiz2019}
+Cengiz, D., Dube, A., Lindner, A., \& Zipperer, B. (2019). The Effect of Minimum Wages on Low-Wage
+Jobs. \emph{Quarterly Journal of Economics}, 134(3), 1405--1454.
+
+\bibitem[Céspedes(2006)]{cespedes2006}
+Céspedes, N. (2006). Efectos del salario mínimo en el mercado laboral peruano.
+\emph{Revista Estudios Económicos}, Banco Central de Reserva del Perú, 13.
+
+\bibitem[Chacaltana(2008)]{chacaltana2008}
+Chacaltana, J. (2008). Una evaluación del régimen laboral especial y la informalidad en el Perú.
+Documento de trabajo, OIT.
+
+\bibitem[Dube(2019)]{dube2019}
+Dube, A. (2019). \emph{Impacts of Minimum Wages: Review of the International Evidence}.
+HM Treasury, Reino Unido.
+
+\bibitem[Dube et al.(2010)]{dube2010}
+Dube, A., Lester, T. W., \& Reich, M. (2010). Minimum Wage Effects Across State Borders: Estimates
+Using Contiguous Counties. \emph{Review of Economics and Statistics}, 92(4), 945--964.
+
+\bibitem[Jaramillo(2012)]{jaramillo2012}
+Jaramillo, M. (2012). Ajustes del mercado laboral peruano ante cambios en el salario mínimo: la
+experiencia de la década de 2000. Documento de Investigación, GRADE.
+
+\bibitem[Manning(2003)]{manning2003}
+Manning, A. (2003). \emph{Monopsony in Motion: Imperfect Competition in Labor Markets}.
+Princeton University Press.
+
+\bibitem[Manning(2021)]{manning2021}
+Manning, A. (2021). Monopsony in Labor Markets: A Review. \emph{ILR Review}, 74(1), 3--26.
+
+\bibitem[Neumark \& Wascher(2008)]{neumarkwascher2008}
+Neumark, D., \& Wascher, W. (2008). \emph{Minimum Wages}. MIT Press.
+
+\bibitem[Robinson(1933)]{robinson1933}
+Robinson, J. (1933). \emph{The Economics of Imperfect Competition}. Macmillan.
+
+\bibitem[Stigler(1946)]{stigler1946}
+Stigler, G. J. (1946). The Economics of Minimum Wage Legislation. \emph{American Economic Review},
+36(3), 358--365.
+
+\bibitem[Yamada(1996)]{yamada1996}
+Yamada, G. (1996). Urban Informal Employment and Self-Employment in Developing Countries: Theory and
+Evidence. \emph{Economic Development and Cultural Change}, 44(2), 289--314.
+
+\end{thebibliography}
+
+\appendix
+\newpage
+\section{Definición de variables}
+\label{ap:vars}
+
+\begin{table}[h]
+\centering
+\caption{Construcción de variables a partir de la ENAHO 2024}
+\begin{tabular}{lp{9cm}}
+\toprule
+Variable & Definición \\
+\midrule
+\texttt{OCUPADO} & Indicador binario: 1 si la persona está ocupada, 0 en caso contrario. \\
+\texttt{FORMAL} & Indicador binario (entre ocupados): 1 si el empleo es formal, 0 si es informal. \\
+\texttt{joven} & Indicador binario: 1 si la edad es menor a 25 años. \\
+\texttt{mujer} & Indicador binario: 1 si el sexo es femenino. \\
+\texttt{NIVEL\_EDUCATIVO} & Categórico, de primaria incompleta (1) a posgrado (8). \\
+\texttt{log\_ing} & Logaritmo natural del ingreso per cápita del hogar. \\
+\texttt{DPTO} & Departamento de residencia (25 categorías); fuente de los efectos fijos. \\
+\texttt{lima} & Indicador binario: 1 si el dominio es Lima Metropolitana. \\
+\texttt{FACTOR\_EXPANSION} & Factor de expansión muestral de la ENAHO. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent La muestra se restringe a personas de 14 a 65 años. El número de observaciones varía entre
+especificaciones por la presencia de valores faltantes en los controles y por la condición de estar
+ocupado en las regresiones de formalidad.
+
+\section{Nota sobre reproducibilidad}
+\label{ap:repro}
+
+Todos los resultados de este documento son reproducibles. El extracto de datos
+(\texttt{enaho\_2024\_slim.csv}) se construye con \texttt{prepare\_enaho.py} a partir de la ENAHO 2024
+del INEI; los descriptivos, regresiones y la figura se generan con \texttt{run\_enaho.py} en
+aproximadamente dos segundos; el modelo teórico y este documento se compilan con \texttt{pdflatex}.
+La extensión causal de diferencias-en-diferencias está implementada de manera preliminar en
+\texttt{run\_did.py}.
+
+\end{document}

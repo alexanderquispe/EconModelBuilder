@@ -1,0 +1,93 @@
+% =====================================================================
+% Plantilla de WORKING PAPER (~20 páginas) — agnóstica al tema.
+% El comando /write-paper rellena los <<PLACEHOLDERS>>.
+% 12pt + onehalfspacing + natbib están calibrados para ~20 páginas
+% cuando cada sección se desarrolla según la guía de longitud del comando.
+% =====================================================================
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+\onehalfspacing
+
+\newtheorem{assumption}{Supuesto}
+\newtheorem{proposition}{Proposición}
+\newtheorem{hypothesis}{Hipótesis}
+
+\title{\textbf{<<TITULO>>}}
+\author{Alexander Quispe\thanks{<<AFILIACION_Y_NOTA>>}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent <<ABSTRACT>>   % 8-12 frases: pregunta, tensión teórica, modelo, datos, hallazgos, limitación
+
+\medskip
+\noindent\textbf{Palabras clave:} <<KEYWORDS>>.
+
+\noindent\textbf{Clasificación JEL:} <<JEL>>.
+\end{abstract}
+
+\thispagestyle{empty}
+\newpage
+\setcounter{page}{1}
+
+\section{Introducción}
+\label{sec:intro}
+<<INTRODUCCION>>   % ~2.5 pp: motivación, la pregunta, tensión teórica, contribución, preview de hallazgos, hoja de ruta
+
+\section{Revisión de literatura}
+\label{sec:lit}
+<<LITERATURA>>   % ~3-4 pp en subsecciones; usa \citet/\citep con las claves de la bibliografía
+
+\section{Marco teórico}
+\label{sec:modelo}
+<<MODELO>>   % ~4 pp: setup, supuestos, problema, FOCs derivadas paso a paso, estática comparativa,
+             % proposición, ejemplo paramétrico, extensión, hipótesis. Inserta la figura del modelo si existe.
+
+\section{Datos}
+\label{sec:datos}
+<<DATOS>>   % ~2.5 pp: fuente, muestra, definición de variables, estadísticas descriptivas (>=1 tabla + figura)
+
+\section{Estrategia empírica}
+\label{sec:estrategia}
+<<ESTRATEGIA>>   % ~2 pp: especificación, heterogeneidad, y los LÍMITES de identificación (honestos)
+
+\section{Resultados}
+\label{sec:resultados}
+<<RESULTADOS>>   % ~3 pp: descriptivos, regresiones (tablas reales desde el .md de resultados), heterogeneidad, robustez
+
+\section{Discusión}
+\label{sec:discusion}
+<<DISCUSION>>   % ~1.5 pp: interpretación a la luz del modelo, mecanismos, política, validez externa, agenda causal
+
+\section{Conclusión}
+\label{sec:conclusion}
+<<CONCLUSION>>   % ~1.5 pp
+
+\begin{thebibliography}{99}
+<<BIBLIOGRAFIA>>   % >=12 \bibitem[Autor(año)]{clave} reales, en formato natbib
+\end{thebibliography}
+
+\appendix
+\newpage
+\section{Definición de variables}
+\label{ap:vars}
+<<APENDICE_VARIABLES>>   % tabla con la construcción de cada variable
+
+\section{Nota sobre reproducibilidad}
+\label{ap:repro}
+<<APENDICE_REPRO>>   % qué scripts generan qué outputs
+
+\end{document}

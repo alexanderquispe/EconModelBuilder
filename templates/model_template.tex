@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+
+\newtheorem{assumption}{Supuesto}
+\newtheorem{proposition}{Proposición}
+\newtheorem{hypothesis}{Hipótesis}
+
+% ====== METADATOS — reemplazar ======
+\title{<<TITULO>>}
+\author{Alexander Quispe}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+<<INTUICION>>
+\end{abstract}
+
+\section{Setup}
+<<SETUP>>
+
+\section{Supuestos}
+<<SUPUESTOS>>   % usar \begin{assumption}...\end{assumption}
+
+\section{El problema}
+<<PROBLEMA>>
+
+\section{Solución: condiciones de primer orden}
+<<FOCS>>
+
+\section{Estática comparativa}
+<<ESTATICA>>
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Parámetro & Efecto sobre $y^*$ & Signo \\
+\midrule
+<<TABLA_ESTATICA>>
+\bottomrule
+\end{tabular}
+\caption{Resultados de estática comparativa.}
+\end{table}
+
+\section{Hipótesis testables}
+<<HIPOTESIS>>   % usar \begin{hypothesis}...\end{hypothesis}
+
+\section{Mapeo empírico}
+<<MAPEO_EMPIRICO>>
+
+\begin{table}[h]
+\centering
+\begin{tabular}{p{3cm}p{3cm}p{3cm}p{3cm}}
+\toprule
+Hipótesis & Estimando & Identificación & Dato necesario \\
+\midrule
+<<TABLA_EMPIRICA>>
+\bottomrule
+\end{tabular}
+\caption{De hipótesis teórica a test empírico.}
+\end{table}
+
+\section{Limitaciones y extensiones}
+<<LIMITACIONES>>
+
+\end{document}

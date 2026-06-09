@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+
+\newtheorem{assumption}{Supuesto}
+\newtheorem{proposition}{Proposición}
+\newtheorem{hypothesis}{Hipótesis}
+
+\title{\textbf{Salario mínimo y empleo juvenil:}\\ un modelo de monopsonio}
+\author{Alexander Quispe}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En un mercado competitivo, un salario mínimo por encima del de equilibrio reduce el empleo.
+Pero si el empleador tiene poder de mercado (monopsonio) ya paga por debajo de la
+productividad marginal y contrata poco; un salario mínimo moderado puede entonces
+\emph{aumentar} el empleo, hasta cierto punto. El signo del efecto es empírico y depende del
+grado de concentración del mercado laboral.
+\end{abstract}
+
+\section{Setup}
+Una firma contrata trabajo juvenil $L$ para maximizar beneficios. El precio del producto se
+normaliza a $1$. La producción es $f(L)$ con $f'>0$, $f''<0$. La oferta inversa de trabajo es
+$w(L)$ con $w'(L)>0$ (poder de monopsonio). La política es el salario mínimo $\bar w$.
+
+\section{Supuestos}
+\begin{assumption} Monopsonio puro: un único empleador relevante. \end{assumption}
+\begin{assumption} Producto marginal decreciente: $f''(L)<0$. \end{assumption}
+\begin{assumption} Oferta de trabajo con pendiente positiva: $w'(L)>0$ (supuesto clave). \end{assumption}
+\begin{assumption} El salario mínimo es vinculante: $\bar w > w_m$. \end{assumption}
+
+\section{El problema}
+$$\max_{L}\; \pi(L) = f(L) - w(L)\,L.$$
+
+\section{Solución: condiciones de primer orden}
+Sin salario mínimo, la condición de primer orden es
+$$f'(L) = \underbrace{w(L) + w'(L)\,L}_{\text{costo marginal del trabajo } (MCL)}.$$
+La solución $L_m$ cumple $f'(L_m)=w(L_m)+w'(L_m)L_m$, con salario $w_m=w(L_m)$ y
+$f'(L_m)>w_m$: empleo y salario por debajo del competitivo.
+
+Con salario mínimo $\bar w$, el costo marginal del trabajo se vuelve plano en $\bar w$, y
+$$f'(L)=\bar w \quad\Rightarrow\quad L^*(\bar w)=(f')^{-1}(\bar w).$$
+
+\section{Estática comparativa}
+En la rama $f'(L)=\bar w$,
+$$\frac{\partial L^*}{\partial \bar w}=\frac{1}{f''(L^*)}<0,$$
+pero el punto de partida importa. Sea $w_c$ el salario competitivo con $f'(L_c)=w_c=w(L_c)$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Rango del salario mínimo & Efecto sobre el empleo & Signo \\
+\midrule
+$w_m<\bar w<w_c$ & Corrige el poder de monopsonio & $L^*>L_m$ (sube) \\
+$\bar w=w_c$ & Empleo competitivo & $L^*=L_c$ (máximo) \\
+$\bar w>w_c$ & El mínimo supera la productividad & $L^*<L_c$ (baja) \\
+\bottomrule
+\end{tabular}
+\caption{La relación empleo--salario mínimo tiene forma de joroba.}
+\end{table}
+
+\section{Hipótesis testables}
+\begin{hypothesis} En mercados concentrados, un aumento moderado del mínimo no reduce ---y puede aumentar--- el empleo juvenil. \end{hypothesis}
+\begin{hypothesis} En mercados competitivos ($w'(L)\to 0$), el mismo aumento reduce el empleo. \end{hypothesis}
+\begin{hypothesis} El efecto del mínimo sobre el empleo es decreciente en su nivel (la joroba). \end{hypothesis}
+
+\section{Mapeo empírico}
+\begin{table}[h]
+\centering
+\begin{tabular}{p{2.6cm}p{3cm}p{3cm}p{3.4cm}}
+\toprule
+Hipótesis & Estimando & Identificación & Dato necesario \\
+\midrule
+H1 / H2 & $\Delta$ empleo juvenil $\times$ concentración & DiD región $\times$ tiempo; event study & Panel de empleo (ENAHO), fechas de reformas, HHI \\
+H3 & Efecto marginal del nivel del mínimo & DiD con dosis & Variación en magnitud de incrementos \\
+\bottomrule
+\end{tabular}
+\caption{De hipótesis teórica a test empírico. Estas hipótesis se pueden pasar a \texttt{Top\_papers\_creator}.}
+\end{table}
+
+\section{Limitaciones y extensiones}
+El supuesto más frágil es el monopsonio puro. La extensión natural es el oligopsonio con $N$
+firmas: el margen escala con $1/N$ y el rango en que el mínimo ayuda se encoge conforme el
+mercado se vuelve competitivo, convirtiendo la joroba en una predicción cuantitativa ligada a
+la concentración medible.
+
+\end{document}
