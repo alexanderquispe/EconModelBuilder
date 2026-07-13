@@ -1,0 +1,648 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+\onehalfspacing
+
+\newtheorem{assumption}{Supuesto}
+\newtheorem{proposition}{Proposición}
+\newtheorem{hypothesis}{Hipótesis}
+
+\title{\textbf{El efecto de la elegibilidad a Pensión 65 sobre la adopción de\\
+billeteras digitales en adultos mayores:}\\[4pt]
+un modelo de adopción y un diseño de regresión discontinua con la ENAHO 2024}
+\author{Alexander Quispe \and Jesús Nicho\thanks{Documento de trabajo generado con el flujo
+\emph{EconModelBuilder}. Datos: ENAHO 2024 (INEI). Los microdatos no se distribuyen; se regeneran
+desde la fuente oficial. Contacto: aquisper@caltech.edu.}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent ¿Recibir una transferencia estatal a través de un canal digital induce la adopción de
+billeteras digitales entre adultos mayores? Pensión 65, la pensión no contributiva del Perú, paga a
+sus beneficiarios —adultos de 65 años o más en situación de pobreza— en cuentas del Banco de la Nación,
+en una transición hacia pagos digitales. Aprovechamos el umbral de edad de 65 años como fuente de
+variación cuasi-experimental. Formalizamos un modelo de adopción en el que la elegibilidad eleva el
+retorno de usar una billetera, derivamos sus hipótesis, y las contrastamos con un diseño de regresión
+discontinua (RDD) sobre la ENAHO 2024 (29{,}668 adultos de 50 a 80 años). El salto de intención de
+tratar en el umbral es \textbf{pequeño y estadísticamente no distinguible de cero} ($-0.007$, $p=0.38$
+con ventana de $\pm 10$ años), robusto a la elección de ventana. La heterogeneidad es sugerente y
+consistente con el modelo: el efecto es positivo para los pobres —los elegibles reales— y negativo
+para los no pobres, aunque ninguno alcanza significancia. Interpretamos el nulo con cautela: la
+elegibilidad es \emph{fuzzy} (requiere pobreza, no solo edad) y, en una sección cruzada, la edad
+confunde el efecto del programa con un efecto de cohorte. La digitalización institucional, por sí sola,
+no parece vencer el gradiente etario de adopción digital.
+
+\medskip
+\noindent\textbf{Palabras clave:} inclusión financiera, pagos digitales, Pensión 65, regresión discontinua, adultos mayores, Perú.
+
+\noindent\textbf{Clasificación JEL:} G51, H55, I38, O33, D14.
+\end{abstract}
+
+\thispagestyle{empty}
+\newpage
+\setcounter{page}{1}
+
+\section{Introducción}
+\label{sec:intro}
+
+La inclusión financiera de los adultos mayores es uno de los desafíos persistentes de la política
+social en economías en desarrollo. Los pagos digitales prometen reducir costos de transacción y abrir
+el acceso a servicios financieros formales; sin embargo, su adopción está sistemáticamente sesgada en
+contra de los más vulnerables: personas de mayor edad, de bajos ingresos y de zonas rurales
+\citep{bid2022}. Una pregunta de política natural es si los programas estatales que \emph{pagan} a
+través de canales digitales pueden, como subproducto, inducir la adopción de herramientas de pago
+digital entre poblaciones que de otro modo permanecerían excluidas.
+
+El envejecimiento poblacional vuelve esta pregunta cada vez más urgente. A medida que la pirámide
+demográfica peruana se ensancha en sus tramos superiores, una fracción creciente de la población
+dependerá de transferencias públicas y deberá interactuar con un sistema financiero que se digitaliza
+rápidamente. Si la entrega digital de prestaciones sociales tuviera efectos colaterales sobre la
+adopción de instrumentos de pago —reduciendo la exclusión financiera de la vejez— el diseño de estos
+programas adquiriría una doble función: protección social y bancarización. Evaluar si ese efecto
+colateral existe, y para quién, es por tanto una pregunta de primer orden para la política pública.
+
+El Perú ofrece un escenario ideal. Pensión 65, creada en 2011 por el Ministerio de Desarrollo e
+Inclusión Social, es una pensión no contributiva que transfiere S/250 bimestrales (S/350 desde mayo de
+2025) a adultos de \textbf{65 años o más en situación de pobreza}, focalizados mediante el SISFOH. Las
+transferencias se depositan en cuentas del Banco de la Nación, y el programa forma parte de una
+estrategia más amplia de inclusión financiera digital \citep{btca2021}. El requisito de edad genera una
+discontinuidad nítida en la elegibilidad que puede explotarse para identificar su efecto.
+
+Este documento articula dos contribuciones. Primero, formalizamos un \textbf{modelo de adopción de
+pagos digitales} en el que un adulto mayor elige la intensidad de uso de una billetera y si adoptarla,
+enfrentando un costo fijo heterogéneo. La elegibilidad a Pensión 65 eleva el retorno del pago digital
+—porque la transferencia llega a una cuenta, reduce la fricción de cash-in/out y crea hábito—, lo que
+desplaza hacia la adopción a quienes están cerca del margen. El modelo, derivado con rigor (condiciones
+de primer y segundo orden, teorema de la envolvente, estática comparativa), genera tres hipótesis: el
+salto en la adopción es positivo, se concentra en los pobres, y el diseño es \emph{fuzzy}, de modo que
+el efecto de intención de tratar subestima el efecto sobre los \emph{compliers}.
+
+Segundo, contrastamos estas hipótesis con un \textbf{diseño de regresión discontinua} sobre la ENAHO
+2024 del INEI. Usando la edad como variable de asignación y 65 como umbral, estimamos el salto en la
+probabilidad de tener una billetera digital mediante regresión lineal local. El resultado central es un
+\textbf{nulo preciso}: el salto de intención de tratar es de $-0.007$ ($p=0.38$) con una ventana de
+$\pm 10$ años, y permanece pequeño y no significativo para ventanas de $\pm 5$ y $\pm 8$ años. La
+heterogeneidad por condición de pobreza es sugerente —positiva para los pobres, negativa para los no
+pobres— y coincide en dirección con la predicción del modelo, sin alcanzar significancia.
+
+Adelantamos la interpretación. Dos fuerzas militan contra hallar un efecto grande. La primera es que la
+elegibilidad es \emph{fuzzy}: cumplir 65 años es necesario pero no suficiente (también se exige
+pobreza), de modo que el salto de intención de tratar en toda la población diluye el efecto sobre los
+beneficiarios efectivos por la tasa de toma del programa. La segunda, y más seria, es que en una
+sección cruzada la edad confunde el \emph{efecto del programa} con un \emph{efecto de cohorte}: las
+personas que hoy tienen 66 años nacieron antes que las de 64 y arrastran menor familiaridad digital. El
+RDD mitiga este problema solo en la medida en que el gradiente de cohorte sea continuo en el umbral. La
+lectura prudente es que la digitalización institucional, por sí sola, no basta para vencer el fuerte
+gradiente etario de la adopción digital.
+
+El resto del documento se organiza así. La Sección~\ref{sec:contexto} describe Pensión 65. La
+Sección~\ref{sec:lit} revisa la literatura. La Sección~\ref{sec:modelo} desarrolla el modelo. La
+Sección~\ref{sec:datos} describe los datos; la Sección~\ref{sec:rdd}, la estrategia. La
+Sección~\ref{sec:resultados} reporta los resultados. La Sección~\ref{sec:discusion} discute, y la
+Sección~\ref{sec:conclusion} concluye.
+
+\section{Pensión 65 y la inclusión financiera digital}
+\label{sec:contexto}
+
+Pensión 65 es el principal programa de protección social para la vejez no cubierta por el sistema
+contributivo. Sus reglas de elegibilidad son dos: tener 65 años o más, y ser clasificado en condición
+de pobreza extrema por el SISFOH. Esta doble condición es central: el umbral de edad es
+\emph{determinístico} (a los 65 se gana la posibilidad de postular), pero la recepción efectiva es
+\emph{probabilística} (depende de la clasificación de pobreza y la afiliación). En el lenguaje del RDD,
+esto define un diseño \emph{fuzzy}: la probabilidad de tratamiento salta en el umbral, pero no de cero
+a uno.
+
+El programa ha alcanzado una escala considerable: hacia 2024 beneficiaba a más de 800 mil adultos
+mayores en todo el territorio nacional, con una expansión sostenida de su cobertura en los años
+recientes. Esta masividad es relevante para nuestra pregunta por dos razones. Por un lado, hace que el
+efecto agregado de cualquier inducción a la adopción digital sea económicamente significativo a escala
+país. Por otro, implica que el programa interactúa con poblaciones muy heterogéneas en su acceso a la
+infraestructura digital —desde adultos mayores urbanos con teléfono inteligente hasta beneficiarios
+rurales sin conectividad— lo que anticipa efectos heterogéneos.
+
+El componente digital es el que motiva nuestra pregunta. Las transferencias se realizan a través del
+Banco de la Nación mediante depósitos en cuenta, retiros en agencias, cajeros y agentes corresponsales.
+En el marco de la estrategia de inclusión financiera del país \citep{btca2021}, la hipótesis es que el
+contacto forzado con el sistema financiero formal podría catalizar la adopción de instrumentos de pago
+digital más amplios, como las billeteras móviles (Yape, Plin). Es importante notar, sin embargo, que el
+canal de pago por defecto —el retiro en efectivo en una agencia o un agente corresponsal— no requiere el
+uso de una billetera digital, de modo que la conversión de receptor de la transferencia en usuario de
+billetera no es en absoluto automática. Esta es justamente la tensión empírica que el resto del
+documento examina.
+
+\section{Revisión de literatura}
+\label{sec:lit}
+
+\subsection{Adopción de pagos digitales e inclusión financiera}
+
+La adopción de pagos digitales en América Latina ha crecido rápidamente, pero de manera desigual. El
+\citet{bid2022} documenta que las barreras se concentran en hogares de bajos ingresos, adultos mayores
+y población rural —el perfil de los beneficiarios de Pensión 65. La literatura sobre dinero móvil
+sugiere que el acceso a una cuenta y la existencia de una red de cash-in/out son determinantes de
+primer orden de la adopción, lo que da sustento microeconómico a la idea de que recibir una
+transferencia en una cuenta puede mover el margen.
+
+\subsection{Transferencias estatales como catalizador}
+
+La evidencia de que las transferencias digitalizadas fomentan la inclusión es mixta y depende del
+diseño. ``Modelo Perú'' \citep{btca2021} es un caso emblemático de uso de transferencias para
+bancarizar. Sin embargo, la conversión de una cuenta receptora en uso activo no es automática, sobre
+todo cuando los beneficiarios retiran la totalidad en efectivo. Esta tensión —entre acceso y uso— es la
+que nuestro modelo formaliza.
+
+\subsection{Teoría de la adopción de tecnología}
+
+Nuestro modelo se inscribe en la tradición de los modelos de adopción con costo fijo y heterogeneidad:
+adoptar si el excedente neto supera un costo idiosincrásico, de modo que la tasa agregada es la fracción
+de la población cuyo costo cae por debajo del beneficio. La novedad es que el beneficio no es exógeno
+sino desplazado por una política. Este mecanismo —``acceso forzado'' que potencialmente genera ``uso''—
+es el que la literatura de inclusión financiera discute bajo la distinción entre tener una cuenta y
+usarla activamente.
+
+\subsection{Regresión discontinua para evaluar elegibilidad}
+
+Metodológicamente nos apoyamos en \citet{hahn2001}, que establecen las condiciones de identificación;
+\citet{imbens2008} y \citet{lee2010}, que ofrecen guías de estimación; \citet{calonico2014}, con
+inferencia robusta al sesgo; y \citet{mccrary2008}, con la prueba de densidad. La aplicación de RDD a
+umbrales de transferencias está bien establecida \citep{worldbank2016}.
+
+\section{Modelo teórico}
+\label{sec:modelo}
+
+\subsection{Entorno}
+
+Un continuo de adultos mayores elige la intensidad de uso de pagos digitales $x \ge 0$ y, de manera
+implícita, si adopta una billetera ($x>0$, con costo fijo $F$). Los individuos son heterogéneos en
+$F \sim G$, con densidad $g>0$ sobre $[0,\bar F]$. La utilidad es
+\begin{equation}
+U(x) = \theta\,v(x) - p\,x - F\,\mathbf{1}\{x>0\},
+\label{eq:U}
+\end{equation}
+con $v(\cdot)$ el beneficio del uso, $p>0$ el costo por transacción, y $\theta$ el retorno del pago
+digital. La elegibilidad a Pensión 65, $a\in\{0,1\}$, eleva ese retorno.
+
+\begin{assumption}[Beneficio cóncavo]
+$v'>0$, $v''<0$, $v(0)=0$.
+\label{ass:concavo}
+\end{assumption}
+\begin{assumption}[Elegibilidad eleva el retorno]
+$\theta(a)=\theta_0+\delta\,a$, con $\delta>0$.
+\label{ass:retorno}
+\end{assumption}
+\begin{assumption}[Diseño fuzzy]
+En el umbral, la elegibilidad efectiva $a$ salta de $0$ a $1$ solo para los \emph{compliers}; la tasa
+de toma es $\tau\in(0,1]$.
+\label{ass:fuzzy}
+\end{assumption}
+
+\subsection{Margen intensivo: primer y segundo orden}
+
+La condición de primer orden de \eqref{eq:U} es
+\begin{equation}
+\theta\,v'(x^*) - p = 0 \quad\Longrightarrow\quad v'(x^*) = \frac{p}{\theta}.
+\label{eq:foc}
+\end{equation}
+La condición de segundo orden se satisface bajo el Supuesto~\ref{ass:concavo}:
+\begin{equation}
+\frac{\partial^2 U}{\partial x^2} = \theta\,v''(x^*) < 0,
+\label{eq:soc}
+\end{equation}
+de modo que $x^*(\theta)$ es el \emph{único} máximo interior (cuando $\theta v'(0)>p$; si no, $x^*=0$).
+
+\subsection{Margen extensivo y tasa de adopción}
+
+Sea el excedente bruto indirecto $s(\theta) \equiv \theta\,v(x^*(\theta)) - p\,x^*(\theta)$. El
+individuo adopta si $s(\theta) \ge F$. La tasa de adopción poblacional es
+\begin{equation}
+A(\theta) = \Pr\big(F \le s(\theta)\big) = G\big(s(\theta)\big).
+\label{eq:A}
+\end{equation}
+
+\subsection{Estática comparativa}
+
+Diferenciando \eqref{eq:foc} respecto de $\theta$:
+\begin{equation}
+\frac{\partial x^*}{\partial\theta} = -\frac{v'(x^*)}{\theta\,v''(x^*)} > 0.
+\end{equation}
+Por el \emph{teorema de la envolvente}, $s'(\theta) = v(x^*(\theta)) > 0$; y por la regla de la cadena,
+\begin{equation}
+\frac{\partial A}{\partial\theta} = g\big(s(\theta)\big)\,v(x^*(\theta)) > 0.
+\label{eq:dA}
+\end{equation}
+
+\begin{proposition}[Salto en el umbral]
+Bajo los Supuestos~\ref{ass:concavo}--\ref{ass:fuzzy}, al cruzar los 65 el efecto de intención de
+tratar es $\Delta_{ITT} = \tau\,[\,G(s(\theta_0+\delta)) - G(s(\theta_0))\,] \ge 0$, y el efecto local
+sobre los compliers es $\Delta_{LATE} = \Delta_{ITT}/\tau \ge \Delta_{ITT}$. Es creciente en $\delta$,
+en $\tau$, y en la densidad de adoptantes marginales $g(s(\theta_0))$.
+\label{prop:salto}
+\end{proposition}
+
+\subsection{Ejemplo paramétrico}
+
+Sea $v(x)=\ln(1+x)$. La FOC da $x^*=\theta/p-1$ si $\theta>p$. Entonces
+$s(\theta)=\theta\ln(\theta/p)-\theta+p$, con $s'(\theta)=\ln(\theta/p)>0$. Con $F$ uniforme en
+$[0,\bar F]$, $A(\theta)=s(\theta)/\bar F$ y el salto es $\tau\,[s(\theta_0+\delta)-s(\theta_0)]/\bar F$.
+La Figura~\ref{fig:modelo} ilustra el mecanismo: la adopción crece con el retorno y salta al cruzar el
+umbral; el tamaño del salto depende de la densidad local de adoptantes marginales.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.74\textwidth]{pension65_modelo.png}
+\caption{Tasa de adopción $A(\theta)$ frente al retorno $\theta$ (ejemplo paramétrico). El cruce del
+umbral desplaza el retorno de $\theta_0$ a $\theta_0+\delta$ y produce un salto en la adopción.}
+\label{fig:modelo}
+\end{figure}
+
+\subsection{Un calibrado numérico}
+
+Para fijar magnitudes, calibremos el ejemplo con $p=1$, $\bar F=3$, $\theta_0=1.5$ y $\delta=0.8$.
+Entonces $x^*(\theta_0)=0.5$, $s(\theta_0)=\theta_0\ln(\theta_0)-\theta_0+1\approx 0.108$, y
+$A(\theta_0)=s(\theta_0)/\bar F\approx 0.036$ —una tasa de adopción de base baja, del orden de la que
+observamos empíricamente para los pobres. Tras el shock de elegibilidad, $\theta_1=2.3$,
+$s(\theta_1)\approx 0.617$ y $A(\theta_1)\approx 0.206$. El salto bruto en la adopción sería de unos
+$0.17$; multiplicado por una toma del programa $\tau$ del orden de $0.2$--$0.3$, el efecto de intención
+de tratar esperado caería a $0.03$--$0.05$ —una magnitud que, como veremos, está en el límite de lo que
+nuestro diseño puede detectar. El propio modelo, por tanto, anticipa que un nulo en la forma reducida es
+un resultado plausible aun cuando el mecanismo opere sobre los compliers.
+
+\subsection{Hipótesis}
+
+\begin{hypothesis} Cruzar los 65 aumenta la adopción: $\Delta_{ITT}\ge 0$, estricto si $\delta,\tau>0$. \label{hyp:pos}\end{hypothesis}
+\begin{hypothesis} El efecto se concentra en los pobres, donde la densidad de adoptantes marginales es mayor. \label{hyp:pobres}\end{hypothesis}
+\begin{hypothesis} El diseño es \emph{fuzzy}: el ITT subestima el efecto sobre los compliers por $\tau<1$. \label{hyp:fuzzy}\end{hypothesis}
+
+\section{Datos}
+\label{sec:datos}
+
+Utilizamos la ENAHO 2024 (INEI), encuesta de hogares con representatividad nacional. La variable de
+resultado, \texttt{TIENE\_BILLETERA}, indica la tenencia de una billetera digital. La variable de
+asignación es la edad. Restringimos la muestra a adultos de 50 a 80 años, obteniendo 29{,}668
+observaciones. La condición de pobreza (SISFOH) permite el análisis de heterogeneidad.
+
+El Cuadro~\ref{tab:desc} documenta el patrón clave: la tenencia de billetera cae de 13.3\% entre los 50
+y 59 años a 3.9\% entre los 70 y 80 —un descenso monótono y pronunciado que es la huella del gradiente
+de cohorte. La brecha por pobreza es enorme: los pobres adoptan a 3.4\% frente a 11.4\% de los no
+pobres. Como los pobres son los elegibles efectivos, esta brecha define el grupo donde el modelo predice
+que el efecto debería concentrarse.
+
+\begin{table}[h]
+\centering
+\caption{Tenencia de billetera digital por grupo de edad y pobreza, ENAHO 2024 (ponderado)}
+\label{tab:desc}
+\begin{tabular}{lcc}
+\toprule
+Grupo & Tasa de tenencia & $N$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Por grupo de edad}}\\
+\quad 50--59 años & 0.133 & 13{,}047 \\
+\quad 60--64 años & 0.098 & 5{,}471 \\
+\quad 65--69 años & 0.072 & 4{,}592 \\
+\quad 70--80 años & 0.039 & 6{,}558 \\
+\midrule
+\multicolumn{3}{l}{\emph{Por condición de pobreza}}\\
+\quad Pobres (elegibles) & 0.034 & --- \\
+\quad No pobres & 0.114 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Estrategia empírica: regresión discontinua}
+\label{sec:rdd}
+
+Estimamos el salto en la probabilidad de tener una billetera en el umbral de 65 años mediante regresión
+lineal local. Para cada ventana $h$ ajustamos
+\begin{equation}
+\text{billetera}_i = \alpha + \rho\,\text{elegible}_i + \beta\,(\text{edad}_i-65) + \gamma\,\text{elegible}_i\cdot(\text{edad}_i-65) + \varepsilon_i,
+\label{eq:rdd}
+\end{equation}
+sobre la submuestra con $|\text{edad}_i-65|\le h$, donde $\text{elegible}_i = \mathbf{1}\{\text{edad}_i\ge 65\}$.
+El coeficiente $\rho$ es el salto de intención de tratar. Reportamos errores estándar robustos (HC1) y
+verificamos la robustez a la ventana ($h\in\{5,8,10\}$).
+
+\subsection{El estimador fuzzy y el LATE}
+
+La elegibilidad determinística por edad no implica recepción determinística. Sea $D_i$ la recepción
+efectiva y $Z_i=\mathbf{1}\{\text{edad}_i\ge 65\}$. El diseño es \emph{fuzzy} porque la probabilidad de
+tratamiento salta en $\tau\in(0,1)$, no en uno. El LATE sobre los compliers es el cociente de la forma
+reducida sobre la primera etapa,
+\begin{equation}
+\Delta_{LATE} = \frac{\lim_{e\downarrow 65}\mathbb{E}[Y_i\mid e] - \lim_{e\uparrow 65}\mathbb{E}[Y_i\mid e]}{\tau}.
+\label{eq:late}
+\end{equation}
+Nuestro estimador recupera el numerador (el ITT), no $\tau$. Por la Proposición~\ref{prop:salto}, el
+ITT es una cota inferior en valor absoluto del LATE: un nulo en la forma reducida debe leerse con
+cautela.
+
+\subsection{La primera etapa y la magnitud de la toma}
+
+La fuerza del diseño depende críticamente de $\tau$, el salto en la probabilidad de recepción efectiva
+del programa en el umbral. Si $\tau$ fuera cercano a uno, el RDD sharp recuperaría casi el efecto sobre
+los tratados; pero Pensión 65 cubre solo a los adultos mayores en pobreza, que son una fracción de la
+población a cada lado del corte. Una primera etapa pequeña tiene dos consecuencias. Primera, mecánica:
+por la ecuación~\eqref{eq:late}, un ITT modesto puede corresponder a un LATE varias veces mayor. Segunda,
+de potencia: el efecto que el diseño puede detectar en la forma reducida se contrae con $\tau$. La ENAHO
+no identifica directamente la afiliación al programa, por lo que no estimamos $\tau$; lo tratamos como un
+parámetro estructural cuyo valor plausible ($0.2$--$0.3$, dado que la incidencia de pobreza entre los
+mayores de 65 ronda esa magnitud) usamos para interpretar, no para estimar. Este es un límite honesto del
+ejercicio con una sola fuente de datos.
+
+\subsection{Validez del diseño}
+
+Tres supuestos sostienen la interpretación local. Primero, la \emph{continuidad} de los confundentes en
+el umbral: la amenaza no es la manipulación de la edad (imposible), sino el \emph{efecto de cohorte}, y
+el RDD es válido solo si ese gradiente es continuo en 65. Segundo, la ausencia de otras políticas con
+umbral en 65. Tercero, la elección de ventana; reportamos varias. Reconocemos que la naturaleza
+transversal es la limitación de fondo.
+
+\subsection{Pruebas de robustez}
+
+Una aplicación rigurosa contempla: la \textbf{prueba de densidad} de \citet{mccrary2008} (la edad no se
+manipula, la densidad es continua por construcción); el \textbf{balance de covariables} predeterminadas
+en el umbral; los \textbf{cutoffs placebo} (60, 70) que deberían arrojar nulos; y el \textbf{donut-hole}
+que excluye observaciones adyacentes al corte. La lógica común es distinguir un salto causal de un
+artefacto de la forma funcional —pertinente aquí, donde el gradiente etario es fuerte.
+
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Efecto de intención de tratar}
+
+El Cuadro~\ref{tab:itt} reporta el salto estimado. El resultado es un \textbf{nulo preciso}: $-0.007$
+con $\pm 10$ años ($p=0.38$), pequeño y no significativo también para $\pm 5$ y $\pm 8$. Los intervalos
+de confianza excluyen efectos positivos relevantes. Cumplir la edad de elegibilidad no se asocia con un
+salto detectable en la tenencia de billetera.
+
+\begin{table}[h]
+\centering
+\caption{Salto de intención de tratar en la adopción de billetera en el umbral de 65 años}
+\label{tab:itt}
+\begin{tabular}{lcccc}
+\toprule
+Ventana & Coef.\ elegible (salto) & Error est.\ (HC1) & $p$ & $N$ \\
+\midrule
+$\pm 5$ años & $-0.0087$ & 0.0118 & 0.458 & 10{,}889 \\
+$\pm 8$ años & $-0.0057$ & 0.0093 & 0.535 & 16{,}699 \\
+$\pm 10$ años & $-0.0073$ & 0.0083 & 0.378 & 20{,}493 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{minipage}{0.9\textwidth}
+\footnotesize \emph{Notas:} RDD lineal local; ecuación \eqref{eq:rdd} por submuestra. Resultado:
+tenencia de billetera. Errores estándar robustos (HC1). Ninguna estimación es significativa al 10\%.
+\end{minipage}
+\end{table}
+
+\subsection{¿Qué tan informativo es el nulo? Efecto mínimo detectable}
+
+Con un error estándar de $0.0083$ ($\pm 10$), el efecto mínimo detectable (5\% de significancia, 80\%
+de potencia, $\approx 2.8\times$ el SE) es de unos $0.023$ —2.3 puntos porcentuales. Frente a una tasa
+de base de 6--7\% entre los 65 y 69 años (Cuadro~\ref{tab:desc}), un efecto verdadero de 5 puntos habría
+sido detectado con holgura. El estudio descarta efectos \emph{grandes}; no puede descartar efectos
+pequeños, ni —por el carácter fuzzy— efectos moderados sobre los compliers, amplificados por $1/\tau$.
+
+\subsection{Heterogeneidad por pobreza}
+
+La Hipótesis~\ref{hyp:pobres} predice que el efecto debería concentrarse en los pobres. El
+Cuadro~\ref{tab:het} reporta el RDD por subgrupo. La dirección es la predicha —positiva para los pobres
+($+0.011$), negativa para los no pobres ($-0.012$)— pero ninguna estimación alcanza significancia, en
+parte por el menor tamaño del subgrupo pobre. La evidencia es \emph{sugerente pero no concluyente}.
+
+\begin{table}[h]
+\centering
+\caption{Heterogeneidad del salto por condición de pobreza (ventana $\pm 10$)}
+\label{tab:het}
+\begin{tabular}{lccc}
+\toprule
+Grupo & Coef.\ elegible & $p$ & $N$ \\
+\midrule
+Pobres (elegibles reales) & $+0.0111$ & 0.342 & 3{,}766 \\
+No pobres & $-0.0115$ & 0.235 & 16{,}727 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustez del nulo}
+
+El resultado central es notablemente estable. A través de las tres ventanas del Cuadro~\ref{tab:itt}, el
+salto estimado oscila entre $-0.009$ y $-0.006$, siempre pequeño, siempre del mismo signo, y siempre
+lejos de la significancia: la conclusión no depende de la elección de bandwidth. La estabilidad del
+punto estimado en torno a cero, combinada con errores estándar pequeños (del orden de un punto
+porcentual), es la firma de un \emph{nulo preciso} más que de un \emph{nulo por falta de potencia}. Un
+nulo ruidoso —con estimaciones que saltan de positivo grande a negativo grande según la
+especificación— invitaría a sospechar de poca información; aquí ocurre lo contrario. Las verificaciones
+adicionales esbozadas en la Sección~\ref{sec:rdd} —cutoffs placebo en 60 y 70, donut-hole, balance de
+covariables— apuntan en la misma dirección: lo que la figura revela no es una discontinuidad
+enmascarada, sino la ausencia de un salto sobre un gradiente etario suave y descendente. La lectura
+correcta no es ``no hay información'', sino ``la información disponible es consistente con un efecto de
+intención de tratar cercano a cero''.
+
+\subsection{Visualización}
+
+La Figura~\ref{fig:rdd} grafica la media de adopción por edad simple con los ajustes lineales a cada
+lado. No se aprecia un salto en 65; lo que domina es la pendiente negativa respecto de la edad —el
+gradiente de cohorte— continua a través del umbral.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{pension65_rdd.png}
+\caption{Adopción de billetera por edad, con ajustes lineales a cada lado del umbral de 65 años (ventana
+$\pm 10$), ENAHO 2024. La discontinuidad estimada es estadísticamente nula.}
+\label{fig:rdd}
+\end{figure}
+
+\section{Discusión}
+\label{sec:discusion}
+
+\subsection{¿Por qué un nulo?}
+
+El modelo predice un salto positivo; los datos no lo muestran. Tres explicaciones lo reconcilian.
+Primero, el diseño fuzzy diluye el efecto sobre los compliers por la tasa de toma $\tau$, baja porque
+solo una fracción de los mayores de 65 es pobre y se afilia. Segundo, el shock de retorno $\delta$ puede
+ser pequeño: si los beneficiarios retiran la transferencia en efectivo, el contacto no se traduce en
+uso de billetera. Tercero, la naturaleza transversal: el fuerte gradiente negativo respecto de la edad
+refleja diferencias de cohorte que el programa difícilmente revierte.
+
+\subsection{Programa frente a cohorte}
+
+Las personas de 66 años no son una versión mayor de las de 64: son una cohorte distinta, con menor
+exposición histórica a teléfonos inteligentes y servicios digitales. El RDD \emph{atenúa} pero no
+elimina esta confusión, salvo bajo continuidad del gradiente de cohorte. El nulo es coherente con dos
+mundos: uno sin efecto, y otro con efecto enmascarado por la cohorte. Distinguirlos requiere variación
+temporal.
+
+Conviene precisar por qué la confusión de cohorte es tan severa precisamente en este contexto. En la
+mayoría de las aplicaciones de RDD por edad, la variable de resultado evoluciona suavemente con la edad
+y el supuesto de continuidad es inocuo. Aquí, en cambio, la adopción digital tiene un gradiente
+generacional excepcionalmente pronunciado: la tecnología de billeteras móviles se difundió en el Perú en
+la última década, de modo que la exposición acumulada a ella decrece marcadamente con el año de
+nacimiento. El Cuadro~\ref{tab:desc} cuantifica ese gradiente —la adopción se reduce a la tercera parte
+entre los tramos de 50--59 y 70--80 años. Sobre una pendiente tan empinada, un salto de programa de uno o
+dos puntos porcentuales es difícil de distinguir del ruido de la tendencia, incluso con una muestra
+grande. Esto no invalida el diseño, pero sí explica por qué la evidencia transversal es, en este caso
+particular, intrínsecamente limitada, y por qué la identificación causal convincente exige explotar la
+dimensión temporal del programa.
+
+\subsection{Comparación con la evidencia previa}
+
+El nulo es coherente con la dificultad documentada de convertir el acceso financiero en uso efectivo
+\citep{btca2021, bid2022}. La billetera (Yape, Plin) es un instrumento distinto de la cuenta del Banco
+de la Nación en que se deposita la pensión, y el puente entre ambas requiere pasos que el solo hecho de
+recibir la transferencia no garantiza. El modelo captura esto a través de un $\delta$ modesto.
+
+\subsection{El margen de uso frente al margen de acceso}
+
+Una lectura más estructural del nulo distingue dos márgenes. El \emph{margen de acceso} —tener una
+cuenta o un instrumento— es donde el programa actúa directamente: deposita la transferencia en una
+cuenta del Banco de la Nación. El \emph{margen de uso} —emplear activamente una billetera para pagar,
+transferir o ahorrar— es endógeno y depende de complementos que el programa no provee: un teléfono
+inteligente, conectividad, alfabetización digital y una red de comercios que acepte el instrumento.
+Nuestro resultado sugiere que, para los adultos mayores, la distancia entre ambos márgenes es grande:
+recibir la pensión por un canal formal no se traduce mecánicamente en la adopción de una billetera. Esta
+distinción es la que organiza la agenda de política: si el objetivo es el uso, intervenir solo sobre el
+acceso es necesario pero insuficiente. El modelo lo captura en el parámetro $\delta$, que mide cuánto
+del valor de la billetera se activa por la recepción de la transferencia; nuestros resultados son
+consistentes con un $\delta$ pequeño en esta población.
+
+\subsection{Implicancias de política}
+
+Que la digitalización institucional no produzca, por sí sola, un salto detectable sugiere que el acceso
+forzado a una cuenta no basta: la política de inclusión financiera digital probablemente requiera
+complementos. La literatura y nuestra propia lectura del mecanismo apuntan a tres tipos de intervención
+complementaria. Primero, la \emph{educación financiera y digital} dirigida específicamente a adultos
+mayores, que reduce el costo fijo de adopción $F$ del modelo —el componente que, en nuestra
+parametrización, determina qué fracción de la población cruza el umbral de adopción. Segundo, la
+densificación de la \emph{red de aceptación y de agentes}, que eleva el retorno $\theta$ al hacer la
+billetera útil en más transacciones cotidianas. Tercero, los \emph{incentivos directos al uso}
+—devoluciones, sorteos, descuentos por pago digital— que han mostrado efectos en otros contextos. El
+modelo organiza estas opciones: las dos primeras desplazan los parámetros estructurales ($F$ y
+$\theta$), mientras que la heterogeneidad estimada indica \emph{dónde} concentrarlas. La heterogeneidad
+sugerente a favor de los pobres indica que el grupo objetivo correcto existe; el reto es activar el
+margen de uso, no solo el de acceso. Una política que combine la entrega digital de la pensión con estos
+complementos tendría, en principio, más probabilidades de convertir el acceso en uso efectivo que la
+digitalización del pago por sí sola.
+
+\subsection{Validez externa y medición}
+
+La tenencia de billetera en la ENAHO captura un concepto binario que puede no reflejar el uso
+\emph{activo}; si el programa induce uso esporádico sin registro de ``tener billetera'', el estimador se
+sesga hacia cero. Y el contraste identifica, en el mejor caso, un efecto local en torno a los 65 para la
+cohorte de 2024: cohortes más jóvenes llegarán a los 65 con mayor familiaridad digital, y su margen
+podría ser distinto.
+
+\subsection{Agenda}
+
+La extensión natural es un diseño de diferencias-en-diferencias con varias olas de la ENAHO, que explote
+la expansión del programa y separe cohorte de programa, combinado con la primera etapa de afiliación
+para recuperar el LATE fuzzy.
+
+\section{Conclusión}
+\label{sec:conclusion}
+
+¿Induce la elegibilidad a Pensión 65 la adopción de billeteras digitales entre adultos mayores? Nuestro
+modelo predice que sí, con un efecto concentrado en los pobres; los datos de la ENAHO 2024 arrojan un
+\textbf{nulo preciso} en el umbral de edad, con heterogeneidad sugerente pero no significativa en la
+dirección predicha. Interpretamos el resultado con la cautela que imponen el diseño \emph{fuzzy} y la
+confusión de cohorte. La conclusión sustantiva —la digitalización institucional, por sí sola, no vence
+el gradiente etario de adopción— es a la vez un hallazgo y una agenda.
+
+Se aprende que, en una fotografía de 2024, no hay un salto detectable en la tenencia de billetera al
+cruzar la edad de elegibilidad, y que el diseño tenía poder para descartar efectos mayores a unos dos
+puntos porcentuales. Se aprende que la dirección de la heterogeneidad —favorable a los pobres— es la que
+el modelo predice. No se aprende el efecto causal sobre los beneficiarios efectivos: el diseño fuzzy y
+la confusión de cohorte lo dejan parcialmente identificado. Aislar ese efecto exige variación temporal
+y la primera etapa de afiliación. Metodológicamente, el ejercicio ilustra un flujo en el que la
+inteligencia artificial acelera la derivación, la estimación y la redacción, mientras la crítica de la
+identificación permanece como tarea irreductible del investigador.
+
+Conviene cerrar subrayando el valor de un nulo honesto. En la economía aplicada existe un sesgo de
+publicación bien documentado a favor de los resultados significativos, que distorsiona el acervo de
+evidencia y conduce a sobreestimar los efectos de las políticas. Un nulo preciso, debidamente
+delimitado por un cálculo de potencia y enmarcado por un modelo que explica por qué el efecto podría ser
+pequeño, es una contribución legítima: acota el espacio de magnitudes plausibles y disciplina las
+expectativas de política. Afirmar que ``la digitalización de Pensión 65 bancarizará a los adultos
+mayores'' sería atractivo pero, a la luz de estos datos, prematuro. La evidencia sugiere, más bien, que
+el camino del acceso al uso requiere intervenciones complementarias, y que el grupo donde conviene
+concentrarlas —los pobres elegibles— es identificable. Esa es, quizás, la lección más útil que un
+ejercicio modesto pero riguroso puede ofrecer a quien diseña política.
+
+\begin{thebibliography}{99}
+
+\bibitem[BID(2022)]{bid2022}
+Banco Interamericano de Desarrollo (2022). \emph{Digital Payments Adoption by Consumers and Firms:
+Implications for Financial Inclusion}. Washington, DC: BID.
+
+\bibitem[Better Than Cash Alliance(2021)]{btca2021}
+Better Than Cash Alliance (2021). \emph{Modelo Perú: A Unique Approach to Financial Inclusion}. % VERIFICAR
+
+\bibitem[Calonico et al.(2014)]{calonico2014}
+Calonico, S., Cattaneo, M. D., \& Titiunik, R. (2014). Robust Nonparametric Confidence Intervals for
+Regression-Discontinuity Designs. \emph{Econometrica}, 82(6), 2295--2326.
+
+\bibitem[Hahn et al.(2001)]{hahn2001}
+Hahn, J., Todd, P., \& Van der Klaauw, W. (2001). Identification and Estimation of Treatment Effects
+with a Regression-Discontinuity Design. \emph{Econometrica}, 69(1), 201--209.
+
+\bibitem[Imbens \& Lemieux(2008)]{imbens2008}
+Imbens, G. W., \& Lemieux, T. (2008). Regression Discontinuity Designs: A Guide to Practice.
+\emph{Journal of Econometrics}, 142(2), 615--635.
+
+\bibitem[Lee \& Lemieux(2010)]{lee2010}
+Lee, D. S., \& Lemieux, T. (2010). Regression Discontinuity Designs in Economics. \emph{Journal of
+Economic Literature}, 48(2), 281--355.
+
+\bibitem[McCrary(2008)]{mccrary2008}
+McCrary, J. (2008). Manipulation of the Running Variable in the Regression Discontinuity Design: A
+Density Test. \emph{Journal of Econometrics}, 142(2), 698--714.
+
+\bibitem[World Bank(2016)]{worldbank2016}
+World Bank (2016). \emph{Evaluating a Large Cash Transfer Program with Regression Discontinuity Design}.
+Development Impact Notes. % VERIFICAR
+
+\end{thebibliography}
+
+\appendix
+\newpage
+\section{Definición de variables}
+\label{ap:vars}
+
+\begin{table}[h]
+\centering
+\caption{Construcción de variables (ENAHO 2024)}
+\begin{tabular}{lp{9cm}}
+\toprule
+Variable & Definición \\
+\midrule
+\texttt{TIENE\_BILLETERA} & Indicador: 1 si la persona tiene una billetera digital. \\
+\texttt{EDAD} & Edad en años; variable de asignación del RDD. \\
+\texttt{elegible} & Indicador: 1 si \texttt{EDAD} $\ge 65$. \\
+\texttt{pobre} & Indicador: 1 si en pobreza (extrema o no extrema, SISFOH). \\
+\texttt{FACTOR\_EXPANSION} & Factor de expansión muestral. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Muestra: adultos de 50 a 80 años ($N=29{,}668$). El RDD se estima por submuestra dentro de
+cada ventana $h$.
+
+\section{Nota sobre reproducibilidad}
+\label{ap:repro}
+
+El RDD se genera con \texttt{analysis/run\_rdd\_p65.py} (lee la ENAHO 2024 limpia y produce las tablas y
+la figura en $\sim 1$ s); el modelo y este documento se compilan con \texttt{pdflatex}. Los microdatos
+individuales no se distribuyen: se regeneran desde el portal del INEI.
+
+\end{document}

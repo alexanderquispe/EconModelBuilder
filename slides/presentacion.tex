@@ -1,0 +1,306 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\graphicspath{{../models/}}
+
+\usetheme{Madrid}
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{terra}{HTML}{D97757}
+\definecolor{openaigray}{HTML}{202123}
+\definecolor{verdoso}{HTML}{10A37F}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{frametitle}{bg=azul,fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\insertframenumber/\inserttotalframenumber\hspace{2mm}\vspace{2mm}}
+
+% --- marcas / wordmarks ---
+\newcommand{\claudemark}{\tikz[baseline=-0.6ex]\node[fill=terra,text=white,rounded corners=3pt,font=\bfseries,inner sep=5pt]{Claude Code};}
+\newcommand{\openaimark}{\tikz[baseline=-0.6ex]\node[fill=openaigray,text=white,rounded corners=3pt,font=\bfseries,inner sep=5pt]{OpenAI};}
+% --- caja de noticia ---
+\newcommand{\noticia}[3]{%
+\begin{tikzpicture}
+\node[draw=azul, line width=1.2pt, rounded corners, fill=azul!5, text width=0.92\textwidth, inner sep=7pt, align=left] {%
+{\footnotesize\textcolor{azul}{\textbf{NOTICIA \;$\cdot$\; #2}}}\\[2pt] {\small #1}\\[2pt] {\scriptsize\itshape #3}};
+\end{tikzpicture}}
+
+\title[IA: dos motores de la investigación]{Empujar la investigación con IA:\\ dos herramientas, una división del trabajo}
+\subtitle{Modelamiento matemático con OpenAI \;$\cdot$\; literatura, código y datos con Claude Code}
+\author[Quispe \& Nicho]{Alexander Quispe \and Jesús Nicho}
+\institute[Microsoft/GitHub \,$\cdot$\, PUCP]{Researcher, Microsoft / GitHub\\ Pontificia Universidad Católica del Perú (PUCP)}
+\date{Ciclo de Conferencias --- UNFV \;$\cdot$\; 9 de junio de 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}\titlepage\end{frame}}
+
+% ===============================================================
+\begin{frame}{Demostración en vivo: ejecución del pipeline durante la sesión}
+\begin{itemize}
+  \item Al inicio de la exposición introduciremos una pregunta de investigación en \textbf{Claude Code}.
+  \item El pipeline \texttt{/auto-paper} se ejecutará de forma \textbf{autónoma} mientras avanza la presentación: revisión de literatura, formalización del modelo, análisis de datos y redacción.
+  \item Al concluir la sesión, examinaremos el documento resultante.
+\end{itemize}
+\vfill
+\begin{center}
+\begin{tikzpicture}
+\node[draw=azul, very thick, rounded corners, fill=azul!6, text width=0.88\textwidth, align=center, inner sep=12pt]
+{\small\textcolor{azul}{\textbf{Pregunta de investigación}}\\[7pt]
+\large\itshape El efecto de la elegibilidad a Pensión 65 sobre la adopción de billeteras digitales en adultos mayores};
+\end{tikzpicture}
+\end{center}
+\vfill
+\centering\footnotesize Caso peruano \;$\cdot$\; datos públicos de la ENAHO (INEI) \;$\cdot$\; resultado generado en tiempo real.
+\end{frame}
+
+% ===============================================================
+\begin{frame}{¿Quién les habla?}
+\begin{itemize}
+  \item \textbf{Researcher en Microsoft / GitHub} y en la \textbf{PUCP}.
+  \item Intersección de \textbf{economía y ciencia de la computación}; \textbf{modelamiento matemático} y \textbf{quasi-experimentos} (DiD, IV, RDD).
+  \item Trabajo principalmente con \textbf{datos administrativos de Microsoft}; para una demo pública uso datos abiertos como la \textbf{ENAHO} (INEI).
+\end{itemize}
+\vfill
+\begin{block}{La idea de hoy}
+Antes de cualquier ejemplo: entender \textbf{dos herramientas de IA} y \textbf{cómo se reparten el trabajo} de investigar.
+\end{block}
+\end{frame}
+
+% ===============================================================
+\begin{frame}{El problema: investigar es lento}
+Una investigación empírica exige, en serie:
+\begin{enumerate}
+  \item \textbf{Leer} la literatura.
+  \item \textbf{Modelar} formalmente (derivar, equivocarse, re-derivar).
+  \item \textbf{Programar} la limpieza de datos y las regresiones.
+  \item \textbf{Escribir} el paper.
+\end{enumerate}
+\vfill
+\centering
+\alert{La IA puede empujar cada paso —pero no una sola IA hace todo igual de bien.}\\[2mm]
+Hoy: \claudemark{} \;+\; \openaimark{} \;\textbf{, cada una en lo que es mejor.}
+\end{frame}
+
+% ===============================================================
+\section{¿Qué es Claude Code?}
+\begin{frame}{¿Qué es \claudemark{}?}
+\begin{itemize}
+  \item Herramienta de IA \textbf{agéntica} de Anthropic: convierte \textbf{lenguaje natural en código que corre}.
+  \item Vive donde trabajas: \textbf{terminal, IDE (VS Code, JetBrains), app de escritorio y web}.
+  \item No solo escribe: \textbf{busca, lee archivos, ejecuta, depura y entrega} (integración con GitHub/GitLab).
+\end{itemize}
+\vfill
+\textbf{¿Por qué es relevante?} Quita la ``fricción de ingeniería'': el investigador se concentra en las \emph{ideas económicas}, no en la implementación.
+\vfill
+\noticia{\textbf{Auto Mode} llega a Claude Code: un clasificador de seguridad permite que las acciones seguras corran solas y bloquea las riesgosas.}{Mar 2026}{Claude Code Docs --- What's New (code.claude.com)}
+\end{frame}
+
+% ===============================================================
+\begin{frame}{Los modelos que mueven a \claudemark{}}
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lccl}
+\toprule
+Modelo & Contexto & Precio (in/out, 1M) & Fortaleza \\
+\midrule
+\textbf{Claude Opus 4.8} & \textbf{1M} & \$5 / \$25 & Razonamiento, agentic, lo más capaz \\
+Claude Sonnet 4.6 & 1M & \$3 / \$15 & Equilibrio velocidad + inteligencia \\
+Claude Haiku 4.5 & 200K & \$1 / \$5 & El más rápido y económico \\
+\bottomrule
+\end{tabular}
+\vfill
+\noticia{\textbf{Claude Sonnet 4.6}: los desarrolladores lo prefieren \textbf{70\%} de las veces sobre Sonnet 4.5 en tareas reales de código; ``mejora en código, uso de computadora y razonamiento de contexto largo''.}{17 Feb 2026}{anthropic.com/news/claude-sonnet-4-6}
+\end{frame}
+
+% ===============================================================
+\section{¿Qué es GPT-5.5 Pro?}
+\begin{frame}{¿Qué es \openaimark{} GPT-5.5 Pro?}
+\begin{itemize}
+  \item El \textbf{modelo de razonamiento} de OpenAI: pensado para \textbf{problemas complejos de varios pasos donde la precisión importa más que la velocidad}.
+  \item Razona ``sobre el contexto y actúa a lo largo del tiempo''; con visión, llamada a funciones, búsqueda web. Contexto de \textbf{1.1M} tokens.
+  \item La línea \textbf{``Pro''} es la \textbf{más fuerte de OpenAI en ciencia y matemática}.
+\end{itemize}
+\vfill
+\noticia{Un modelo \textbf{Pro} de OpenAI \textbf{resolvió de forma independiente un problema matemático que estaba sin resolver desde 2019}, y fue el primero en cruzar el 90\% en ARC-AGI (razonamiento general).}{Dic 2025 / 2026}{the-decoder.com \;$\cdot$\; openai.com/index/gpt-5-2-for-science-and-math}
+\end{frame}
+
+% ===============================================================
+\begin{frame}{Los modelos de \openaimark{} (para razonar)}
+\centering
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Modelo & Para qué & Nota \\
+\midrule
+\textbf{GPT-5.5 Pro} & Razonamiento profundo (precisión $>$ velocidad) & 1.1M contexto, visión, web \\
+GPT-5.5 & General fuerte y rápido & Terminal-Bench 2.0: 82.7\% \\
+Línea ``Pro'' (ciencia/mate) & Matemática y ciencia de frontera & FrontierMath SOTA; GPQA 93\% \\
+\bottomrule
+\end{tabular}}
+\vfill
+\noticia{\textbf{GPT-5.5 y GPT-5.5 Pro} llegan a la API; ganancias ``especialmente fuertes en investigación científica temprana'', áreas que dependen de razonar sobre el contexto.}{24 Abr 2026}{developers.openai.com \;$\cdot$\; openai.com/index/introducing-gpt-5-5}
+\end{frame}
+
+% ===============================================================
+\section{La división del trabajo}
+\begin{frame}{La división del trabajo: cada IA en lo suyo}
+\centering
+\vspace{2mm}
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \node[draw=openaigray, very thick, rounded corners, fill=openaigray!6, text width=4.9cm, align=center, inner sep=8pt] (oa)
+    {{\bfseries\textcolor{openaigray}{OpenAI} $\cdot$ GPT-5.5 Pro}\\[5pt]
+     \textbf{Modelamiento matemático}\\[3pt]
+     {\footnotesize derivar el modelo formal:\\ FOCs, SOCs, estática comparativa}};
+  \node[draw=terra, very thick, rounded corners, fill=terra!8, text width=4.9cm, align=center, inner sep=8pt, right=3cm of oa] (cc)
+    {{\bfseries\textcolor{terra}{Claude Code}}\\[5pt]
+     \textbf{Literatura + código + datos}\\[3pt]
+     {\footnotesize revisión de literatura, limpieza\\ de datos, regresiones, redacción}};
+  \node[draw, very thick, rounded corners, fill=azul!12, text width=3cm, align=center, inner sep=6pt, below=2.4cm of $(oa)!0.5!(cc)$] (p) {\textbf{Paper}};
+  \draw[<->, very thick, azul] (oa) -- node[above]{\footnotesize hipótesis} (cc);
+  \draw[->, thick, openaigray] (oa.south) to[out=-90, in=150] (p.north west);
+  \draw[->, thick, terra] (cc.south) to[out=-90, in=30] (p.north east);
+\end{tikzpicture}
+\vfill
+\footnotesize El \textbf{modelo} dice \emph{qué} testar; \textbf{los datos} dicen \emph{si} es cierto.
+\end{frame}
+
+% ===============================================================
+\begin{frame}{¿Por qué esta división?}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\centering\openaimark{} \textbf{GPT-5.5 Pro}\\[2mm]
+\footnotesize
+\begin{itemize}\footnotesize
+  \item Lo \textbf{más fuerte en matemática pura} (FrontierMath, problemas de frontera).
+  \item Razonamiento profundo, precisión $>$ velocidad.
+  \item Ideal para \textbf{derivar y verificar} un modelo bien diseñado.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering\claudemark{}\\[2mm]
+\footnotesize
+\begin{itemize}\footnotesize
+  \item \textbf{Agéntico}: orquesta, corre código, conecta datos y herramientas.
+  \item Búsqueda web para \textbf{revisión de literatura}.
+  \item Limpieza de datos, \textbf{regresiones} y redacción reproducible.
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\centering
+\begin{tikzpicture}\node[fill=verdoso!12, draw=verdoso, rounded corners, text width=0.9\textwidth, align=center, inner sep=6pt]
+{\small Usamos \textbf{cada IA para lo que es mejor}, y las conectamos en un solo flujo.};\end{tikzpicture}
+\end{frame}
+
+% ===============================================================
+\begin{frame}{El flujo, paso a paso (quién hace qué)}
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{cll}
+\toprule
+\# & Paso & Herramienta \\
+\midrule
+1 & Revisión de literatura & \claudemark{} (búsqueda web) \\
+2 & Selección de idea & \claudemark{} \\
+3 & \textbf{Modelamiento matemático} & \openaimark{} \textbf{GPT-5.5 Pro} (verificado por Claude) \\
+4 & Limpieza de datos + regresiones & \claudemark{} \\
+5 & Redacción del paper (PDF) & \claudemark{} \\
+\bottomrule
+\end{tabular}
+\vfill
+\footnotesize El motor matemático (OpenAI) entrega las hipótesis; el motor empírico (Claude Code) las testea y escribe el paper.
+\end{frame}
+
+% ===============================================================
+\begin{frame}{El pipeline: de una pregunta a un paper}
+\centering
+\vspace{3mm}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  stage/.style={draw, very thick, rounded corners, minimum width=2.1cm, minimum height=1.7cm, align=center, font=\small, text width=2cm},
+  cc/.style={stage, draw=terra, fill=terra!10},
+  oa/.style={stage, draw=openaigray, fill=openaigray!8},
+  io/.style={draw, thick, rounded corners, fill=azul!14, align=center, font=\bfseries, minimum height=1.7cm, text width=1.7cm},
+  ar/.style={-{Stealth[length=3mm]}, very thick, azul}]
+  \node[io] (q) {Pregunta};
+  \node[cc, right=0.45cm of q]  (s1) {\textbf{1}\\[2pt] Literatura};
+  \node[cc, right=0.45cm of s1] (s2) {\textbf{2}\\[2pt] Idea};
+  \node[oa, right=0.45cm of s2] (s3) {\textbf{3}\\[2pt] Modelo\\ matemático};
+  \node[cc, right=0.45cm of s3] (s4) {\textbf{4}\\[2pt] Datos +\\ regresiones};
+  \node[cc, right=0.45cm of s4] (s5) {\textbf{5}\\[2pt] Paper\\ LaTeX};
+  \node[io, right=0.45cm of s5] (out) {Paper\\ PDF};
+  \foreach \a/\b in {q/s1,s1/s2,s2/s3,s3/s4,s4/s5,s5/out} \draw[ar] (\a) -- (\b);
+\end{tikzpicture}}
+\vfill
+\begin{tikzpicture}
+  \node[draw=terra, fill=terra!10, rounded corners, font=\footnotesize, inner sep=5pt] (l1)
+    {\textbf{\textcolor{terra}{Claude Code}}: literatura, código, datos, redacción};
+  \node[draw=openaigray, fill=openaigray!8, rounded corners, font=\footnotesize, inner sep=5pt, right=1cm of l1] (l2)
+    {\textbf{\textcolor{openaigray}{OpenAI GPT-5.5 Pro}}: modelo matemático};
+\end{tikzpicture}
+\vfill
+{\footnotesize Autónomo con \texttt{/auto-paper}: recorre las 5 etapas con \emph{quality gates} \;$\cdot$\; de la pregunta al paper en $\sim$10 min.}
+\end{frame}
+
+% ===============================================================
+\begin{frame}{Oportunidades y desafíos (docentes y estudiantes)}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{Oportunidades}
+\begin{itemize}
+  \item De meses a una tarde: teoría + datos + paper.
+  \item Democratiza la investigación rigurosa.
+  \item La mecánica deja de ser la barrera.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Desafíos}
+\begin{itemize}
+  \item La IA puede equivocar un signo o un supuesto: \textbf{verificar a mano}.
+  \item Una sola ola \textbf{no prueba causalidad}.
+  \item Ética de datos y honestidad analítica.
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\centering
+\alert{La habilidad a enseñar ya no es la mecánica, sino el \textbf{juicio económico}.}
+\end{frame}
+
+% ===============================================================
+\begin{frame}{Cerramos el loop: ¿qué produjo el pipeline?}
+\begin{itemize}
+  \item Mientras conversábamos, \texttt{/auto-paper} recorrió las \textbf{5 etapas} solo.
+  \item Resultado: un \textbf{working paper completo} —modelo de adopción (OpenAI) + RDD sobre la ENAHO (Claude Code) + discusión honesta sobre identificación.
+\end{itemize}
+\vfill
+\centering
+\begin{tikzpicture}
+\node[draw=azul, very thick, rounded corners, fill=azul!8, text width=0.82\textwidth, align=center, inner sep=11pt]
+{\large De \textbf{una pregunta} a \textbf{un paper} —teoría rigurosa + datos reales + PDF— \textbf{en minutos.}};
+\end{tikzpicture}
+\vfill
+\centering\footnotesize (Abrimos el PDF recién generado en pantalla.)
+\end{frame}
+
+% ===============================================================
+\begin{frame}{Gracias}
+\centering
+\Large \textbf{Dos herramientas, una división del trabajo}\\[3pt]
+\normalsize \openaimark{} \,para el modelo matemático \quad+\quad \claudemark{} \,para literatura, código y datos
+\vfill
+\normalsize Proyecto público y reproducible:\\[2mm]
+\textbf{\color{azul}github.com/alexanderquispe/EconModelBuilder}
+\vfill
+\small Alexander Quispe \,\&\, Jesús Nicho \;$\cdot$\; Microsoft / GitHub \;$\cdot$\; PUCP \;$\cdot$\; aquisper@caltech.edu
+\vfill
+\footnotesize ¿Preguntas?
+\end{frame}
+
+\end{document}

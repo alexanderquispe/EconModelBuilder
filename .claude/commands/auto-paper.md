@@ -49,17 +49,31 @@ comparativa consistentes entre los dos pases (o discrepancia explicada).
 Compila el modelo a PDF: `py compile.py models/<slug>.tex`.
 
 ## Etapa 4/5 — Datos y regresiones
-Determina si la pregunta es respondible con el extracto **ENAHO 2024** disponible
-(`data/enaho_2024_slim.csv`: empleo, formalidad, edad, sexo, educación, ingreso, departamento,
-billetera/smartphone, pobreza):
-- **Si sí:** adapta/escribe un script en `analysis/` que produzca descriptivos + una regresión
-  pertinente (OLS ponderado por factor de expansión, SE clusterizados por departamento) alineada con
-  las hipótesis del modelo. Corre con `.venv/Scripts/python.exe`. Genera `models/<slug>_resultados.md`
-  y una figura.
-- **Si la pregunta requiere otros datos:** dilo explícitamente, y o bien (a) reformula hacia una
-  variable de ENAHO cercana, o (b) genera un panel calibrado claramente etiquetado como ilustrativo.
+
+**Fuente de datos primaria — el ENAHO 2024 completo y limpio** (lee SIEMPRE este archivo; tiene
+todas las columnas):
+```
+C:/Users/Alexander/Documents/GitHub/Top_papers_creator/data/enaho_2024_clean.csv
+```
+(117{,}721 personas; `low_memory=False`, columnas en MAYÚSCULAS). Variables disponibles:
+- **Empleo/ingreso:** `OCUPADO`, `FORMAL`, `INGRESO_PC`, `NIVEL_EDUCATIVO`, `POBREZA`
+- **Inclusión financiera:** `TIENE_BILLETERA`, `USA_BILLETERA`, `BANCO_PREVIO`, `SMARTPHONE`, `INTERNET_HOGAR`
+- **Demografía/geo:** `EDAD`, `GENERO`, `DPTO`, `DOMINIO` (8 = Lima Metropolitana), `ESTRATO`
+- **Pesos:** `FACTOR_EXPANSION` (ponderar SIEMPRE)
+
+**Elige el diseño y la muestra según la pregunta** (escribe un script nuevo en `analysis/run_<slug>.py`):
+- **Pregunta de umbral de edad** (p. ej. elegibilidad a Pensión 65 a los 65) → **RDD**: variable de
+  asignación `EDAD`, cutoff 65, ventana ~±10 años (muestra 50–80), regresión lineal local a cada lado
+  con SE robustos (HC1); reporta varias ventanas (±5/±8/±10). Outcome típico: `TIENE_BILLETERA`.
+- **Pregunta laboral/transversal** (empleo, formalidad, brechas) → **OLS ponderado** con efectos fijos
+  de `DPTO` y SE clusterizados por departamento; muestra en edad de trabajar (14–65).
+- En ambos casos: descriptivos ponderados + la regresión alineada con las hipótesis del modelo +
+  una figura. Corre con `.venv/Scripts/python.exe`. Genera `models/<slug>_resultados.md` y la figura.
+
+Si la pregunta exigiera datos que el ENAHO no tiene, dilo y reformula hacia la variable más cercana.
 *Gate:* el script corre sin error y produce una tabla y una figura. **Sé honesto** sobre si la
-evidencia es transversal (descriptiva) o causal.
+evidencia es **transversal/descriptiva** (una ola) o **causal**, y nombra la amenaza principal
+(p. ej. confound de cohorte en un RDD de edad con sección cruzada).
 
 ## Etapa 5/5 — Paper (~20 páginas)
 Sigue **todo el comando `/write-paper`**: rellena `templates/paper_template.tex` con las 9 secciones
